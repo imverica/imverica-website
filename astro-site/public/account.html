@@ -584,6 +584,28 @@ html.v2 .btn{border-radius:980px;}
 html.v2 .auth-card{box-shadow:0 22px 64px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.04);}
 html.v2 .auth-terms{color:#6e6e73;}
 html.v2 :is(a,button,[role="button"],select):focus-visible{outline:2px solid #3a7bd5;outline-offset:3px;}
+
+/* Dashboard, calm layout: a light left-aligned header and one grid of
+   actions separated by hairlines, with thin single-colour icons (no
+   coloured squares, no coloured edges, no mascot). Buttons and what they
+   open are unchanged. */
+#step-dash .dash-head{background:none;box-shadow:none;border-radius:0;padding:8px 0 30px;margin-bottom:0;border-bottom:1px solid var(--border);}
+#step-dash .dash-scene{display:none;}
+#step-dash .dash-head .who{color:var(--muted);}
+#step-dash .dash-kicker{display:inline-block;padding:5px 10px;border:1px solid var(--border);border-radius:4px;font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--navy-dark);margin-bottom:18px;}
+#step-dash .dash-greeting{font-size:clamp(30px,4vw,44px);font-weight:700;letter-spacing:-.02em;color:var(--navy-dark);margin-bottom:10px;}
+#step-dash .dash-greeting strong,#step-dash .dash-greeting .dash-bang,#step-dash .dash-head .who strong{color:var(--navy-dark);}
+#step-dash .dash-sub{font-size:16px;color:var(--muted);max-width:560px;}
+#step-dash .quick-tiles{gap:0;border-left:1px solid var(--border);margin-top:0;}
+#step-dash .quick-tiles .qt{--qt-accent:var(--navy);display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:150px;padding:26px 24px 24px;background:transparent;border:0;border-right:1px solid var(--border);border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;transform:none;transition:background .18s ease;}
+#step-dash .quick-tiles .qt:hover{background:rgba(20,50,84,.04);transform:none;box-shadow:none;}
+#step-dash .quick-tiles .qt .qt-icon-wrap{width:auto;height:auto;margin-bottom:14px;background:none !important;box-shadow:none;border-radius:0;color:var(--navy);}
+#step-dash .quick-tiles .qt .qt-icon-wrap svg{width:22px;height:22px;stroke-width:1.6;}
+#step-dash .quick-tiles .qt :is(.qt-icon-wrap,.qt-title,.qt-sub){align-self:flex-start;text-align:left;grid-column:auto;grid-row:auto;}
+#step-dash .quick-tiles .qt-title{font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--navy-dark);}
+#step-dash .quick-tiles .qt-sub{font-size:13.5px;line-height:1.45;color:var(--muted);}
+#step-dash .quick-tiles .qt-badge{top:22px;right:20px;background:var(--navy);}
+@media (max-width:560px){#step-dash .quick-tiles{grid-template-columns:repeat(2,1fr);}#step-dash .quick-tiles .qt{min-height:0;padding:16px 14px;gap:4px;}#step-dash .quick-tiles .qt .qt-icon-wrap{margin-bottom:6px;}#step-dash .quick-tiles .qt-title{font-size:15px;}#step-dash .quick-tiles .qt-sub{font-size:12.5px;}#step-dash .dash-head{padding-bottom:22px;}}
 </style>
 </head>
 <body class="is-auth">
