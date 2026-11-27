@@ -18,6 +18,7 @@
 
 const crypto = require('crypto');
 const { ensureBlobs } = require('./lib/abuse-guard');
+const { notifyUpload } = require('./lib/owner-notify');
 const os = require('os');
 const path = require('path');
 const fs = require('fs/promises');
@@ -398,6 +399,10 @@ exports.handler = async function (event) {
         await writeJson(filesStore, metaKey, meta, FILES_DIR);
       }
     } catch (e) { console.error('mirrorToDrive threw', e && e.message ? e.message : e); }
+
+    // Tell the owner a document arrived (no file contents in the e-mail).
+    const saved = meta.files[meta.files.length - 1];
+    await notifyUpload({ email: session.email, orderId, fileName: name, size: buf.length, driveLink: saved && saved.driveLink });
 
     return json(200, { ok: true, fileId, name, size: buf.length });
   }

@@ -22,6 +22,7 @@ const crypto = require('crypto');
 const { generateSecret, verifyTOTP, otpauthURL, generateRecoveryCodes, hashRecoveryCode } = require('./lib/totp');
 const { readProfile, updateProfile } = require('./lib/profile-store');
 const { originGuard, throttleOrReject, ensureBlobs } = require('./lib/abuse-guard');
+const { notifyNewSignUp } = require('./lib/owner-notify');
 
 // Pre-2FA cookie — short-lived intermediate state after email-OTP passes
 // but before TOTP is verified. Holds only the email so verify-totp knows
@@ -497,6 +498,8 @@ exports.handler = async function (event) {
 
     const gToken = signSession(gEmail, event);
     if (!gToken) return json(503, { ok: false, error: 'Sign-in is not configured on this server.' });
+    // First portal sign-in: let the owner know about the new lead.
+    await notifyNewSignUp(gEmail, 'google', { known: Boolean(gProfile.firstName || gProfile.lastName || gProfile.phone) });
     return json(200, { ok: true, email: gEmail }, { 'Set-Cookie': sessionCookie(gToken, event) });
   }
 
@@ -584,6 +587,8 @@ exports.handler = async function (event) {
       console.error('SESSION_SECRET not configured on this deployment; refusing to issue a session.');
       return json(503, { ok: false, error: 'Sign-in is not configured on this server. Please contact us at +1 (916) 399-3992.' });
     }
+    // First portal sign-in: let the owner know about the new lead.
+    await notifyNewSignUp(email, 'code', { known: Boolean(profile.firstName || profile.lastName || profile.phone) });
     return json(200, { ok: true, email }, { 'Set-Cookie': sessionCookie(token, event) });
   }
 
