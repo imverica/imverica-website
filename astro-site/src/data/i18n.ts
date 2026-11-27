@@ -83,6 +83,13 @@ const translatedSlugs = new Set<string>([
   '/i-864-affidavit-of-support',
   '/i-864a-household-member',
   '/i-693-medical-examination',
+  '/i-912-fee-waiver',
+  '/i-821d-daca',
+  '/n-600-certificate-of-citizenship',
+  '/n-565-replacement-certificate',
+  '/i-134-declaration-of-financial-support',
+  '/i-134a-supporter',
+  '/ar-11-change-of-address',
   '/i-751-remove-conditions',
   '/i-824-action-on-approved-application',
   // EOIR form-level dedicated pages

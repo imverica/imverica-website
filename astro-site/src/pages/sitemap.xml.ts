@@ -94,6 +94,13 @@ const URLS: SitemapEntry[] = [
   { slug: '/i-693-medical-examination', priority: 0.8, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
   { slug: '/i-751-remove-conditions', priority: 0.85, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
   { slug: '/i-824-action-on-approved-application', priority: 0.7, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
+  { slug: '/i-912-fee-waiver', priority: 0.75, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
+  { slug: '/i-821d-daca', priority: 0.75, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
+  { slug: '/n-600-certificate-of-citizenship', priority: 0.75, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
+  { slug: '/n-565-replacement-certificate', priority: 0.75, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
+  { slug: '/i-134-declaration-of-financial-support', priority: 0.75, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
+  { slug: '/i-134a-supporter', priority: 0.75, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
+  { slug: '/ar-11-change-of-address', priority: 0.75, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
   // EOIR form-level pages
   { slug: '/eoir-29-notice-of-appeal', priority: 0.75, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
   { slug: '/eoir-42a-cancellation-lpr', priority: 0.8, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },

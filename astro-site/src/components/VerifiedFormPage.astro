@@ -13,6 +13,13 @@ type Kind =
   | 'i131'
   | 'i131a'
   | 'i90'
+  | 'i912'
+  | 'i821d'
+  | 'n600'
+  | 'n565'
+  | 'i134'
+  | 'i134a'
+  | 'ar11'
   | 'eoir'
   | 'eoir29'
   | 'eoir40'
@@ -83,6 +90,76 @@ const VARIANTS: Record<Kind, {
       ru: 'USCIS называет I-90 заявлением на замену карты постоянного жителя. Причину подачи клиент выбирает по актуальным официальным инструкциям.',
       uk: 'USCIS називає I-90 заявою на заміну картки постійного мешканця. Причину подання клієнт обирає за актуальними офіційними інструкціями.',
       es: 'USCIS denomina al I-90 Solicitud para Reemplazar la Tarjeta de Residente Permanente. El cliente elige el motivo según las instrucciones oficiales vigentes.'
+    }
+  },
+  i912: {
+    code: 'I-912', slug: '/i-912-fee-waiver', agency: 'USCIS', official: 'https://www.uscis.gov/i-912',
+    name: { en: 'Request for Fee Waiver', ru: 'запрос об освобождении от пошлины', uk: 'запит про звільнення від мита', es: 'solicitud de exención de tarifas' },
+    purpose: {
+      en: 'USCIS labels Form I-912 as the Request for Fee Waiver. USCIS lists which forms may be filed with a fee waiver and decides each request; whether you qualify is not something Imverica determines.',
+      ru: 'USCIS называет I-912 запросом об освобождении от пошлины. USCIS сам публикует, с какими формами его можно подать, и сам решает по каждому запросу; подходите ли вы, Imverica не определяет.',
+      uk: 'USCIS називає I-912 запитом про звільнення від мита. USCIS сам публікує, з якими формами його можна подати, і сам вирішує щодо кожного запиту; чи підходите ви, Imverica не визначає.',
+      es: 'USCIS denomina al I-912 Solicitud de Exención de Tarifas. USCIS publica con qué formularios se puede presentar y decide cada solicitud; Imverica no determina si usted califica.'
+    }
+  },
+  i821d: {
+    code: 'I-821D', slug: '/i-821d-daca', agency: 'USCIS', official: 'https://www.uscis.gov/i-821d',
+    name: { en: 'Consideration of Deferred Action for Childhood Arrivals', ru: 'запрос на отсрочку депортации для прибывших в детстве (DACA)', uk: 'запит на відстрочку депортації для тих, хто прибув у дитинстві (DACA)', es: 'consideración de acción diferida para los llegados en la infancia (DACA)' },
+    purpose: {
+      en: 'USCIS labels Form I-821D as Consideration of Deferred Action for Childhood Arrivals (DACA). Which DACA requests USCIS accepts and processes depends on current court orders; check the live USCIS DACA page before filing.',
+      ru: 'USCIS называет I-821D запросом о рассмотрении DACA (Deferred Action for Childhood Arrivals). Какие запросы DACA USCIS принимает и рассматривает, зависит от действующих судебных решений; перед подачей проверьте актуальную страницу DACA на сайте USCIS.',
+      uk: 'USCIS називає I-821D запитом про розгляд DACA (Deferred Action for Childhood Arrivals). Які запити DACA USCIS приймає й розглядає, залежить від чинних судових рішень; перед поданням перевірте актуальну сторінку DACA на сайті USCIS.',
+      es: 'USCIS denomina al I-821D Consideración de Acción Diferida para los Llegados en la Infancia (DACA). Qué solicitudes de DACA acepta y tramita USCIS depende de órdenes judiciales vigentes; revise la página de DACA de USCIS antes de presentar.'
+    }
+  },
+  n600: {
+    code: 'N-600', slug: '/n-600-certificate-of-citizenship', agency: 'USCIS', official: 'https://www.uscis.gov/n-600',
+    name: { en: 'Application for Certificate of Citizenship', ru: 'заявление на сертификат о гражданстве', uk: 'заява на сертифікат про громадянство', es: 'solicitud de certificado de ciudadanía' },
+    purpose: {
+      en: 'USCIS labels Form N-600 as the Application for Certificate of Citizenship. Whether a person acquired or derived U.S. citizenship is a legal question; Imverica types the answers and documents the client selects.',
+      ru: 'USCIS называет N-600 заявлением на сертификат о гражданстве. Получил ли человек гражданство США по рождению или через родителей — юридический вопрос; Imverica вносит ответы и документы, которые выбрал клиент.',
+      uk: 'USCIS називає N-600 заявою на сертифікат про громадянство. Чи набула людина громадянства США за народженням або через батьків — юридичне питання; Imverica вносить відповіді й документи, які обрав клієнт.',
+      es: 'USCIS denomina al N-600 Solicitud de Certificado de Ciudadanía. Si una persona adquirió o derivó la ciudadanía es una cuestión legal; Imverica escribe las respuestas y documentos que el cliente elige.'
+    }
+  },
+  n565: {
+    code: 'N-565', slug: '/n-565-replacement-certificate', agency: 'USCIS', official: 'https://www.uscis.gov/n-565',
+    name: { en: 'Application for Replacement Naturalization/Citizenship Document', ru: 'заявление на замену документа о натурализации или гражданстве', uk: 'заява на заміну документа про натуралізацію або громадянство', es: 'solicitud de reemplazo de documento de naturalización o ciudadanía' },
+    purpose: {
+      en: 'USCIS labels Form N-565 as the Application for Replacement Naturalization/Citizenship Document. The client selects the reason for the request from the current official instructions.',
+      ru: 'USCIS называет N-565 заявлением на замену документа о натурализации или гражданстве. Причину запроса клиент выбирает по актуальным официальным инструкциям.',
+      uk: 'USCIS називає N-565 заявою на заміну документа про натуралізацію або громадянство. Причину запиту клієнт обирає за актуальними офіційними інструкціями.',
+      es: 'USCIS denomina al N-565 Solicitud de Reemplazo de Documento de Naturalización o Ciudadanía. El cliente elige el motivo según las instrucciones oficiales vigentes.'
+    }
+  },
+  i134: {
+    code: 'I-134', slug: '/i-134-declaration-of-financial-support', agency: 'USCIS', official: 'https://www.uscis.gov/i-134',
+    name: { en: 'Declaration of Financial Support', ru: 'декларация о финансовой поддержке', uk: 'декларація про фінансову підтримку', es: 'declaración de apoyo económico' },
+    purpose: {
+      en: 'USCIS labels Form I-134 as the Declaration of Financial Support. The supporter provides the financial information; whether it is required or sufficient for a case is decided by the agency, not Imverica.',
+      ru: 'USCIS называет I-134 декларацией о финансовой поддержке. Финансовые сведения даёт сам спонсор; нужна ли декларация и достаточна ли она, решает ведомство, а не Imverica.',
+      uk: 'USCIS називає I-134 декларацією про фінансову підтримку. Фінансові відомості надає сам спонсор; чи потрібна декларація і чи достатня вона, вирішує відомство, а не Imverica.',
+      es: 'USCIS denomina al I-134 Declaración de Apoyo Económico. El patrocinador aporta la información financiera; si se requiere o es suficiente lo decide la agencia, no Imverica.'
+    }
+  },
+  i134a: {
+    code: 'I-134A', slug: '/i-134a-supporter', agency: 'USCIS', official: 'https://www.uscis.gov/i-134a',
+    name: { en: 'Online Request to be a Supporter and Declaration of Financial Support', ru: 'онлайн-запрос стать спонсором и декларация о финансовой поддержке', uk: 'онлайн-запит стати спонсором і декларація про фінансову підтримку', es: 'solicitud en línea para ser patrocinador y declaración de apoyo económico' },
+    purpose: {
+      en: 'USCIS labels Form I-134A as the Online Request to be a Supporter and Declaration of Financial Support, and accepts it online through a USCIS account. Imverica prepares a draft of the answers the supporter provides; the supporter enters, reviews and submits them in their own account. Which parole processes are open is set by USCIS.',
+      ru: 'USCIS называет I-134A онлайн-запросом стать спонсором и декларацией о финансовой поддержке и принимает её только онлайн, через аккаунт USCIS. Imverica готовит черновик ответов, которые даёт спонсор; спонсор сам вносит, проверяет и отправляет их в своём аккаунте. Какие программы parole открыты, определяет USCIS.',
+      uk: 'USCIS називає I-134A онлайн-запитом стати спонсором і декларацією про фінансову підтримку та приймає її лише онлайн, через акаунт USCIS. Imverica готує чернетку відповідей, які надає спонсор; спонсор сам вносить, перевіряє й надсилає їх у своєму акаунті. Які програми parole відкриті, визначає USCIS.',
+      es: 'USCIS denomina al I-134A Solicitud en Línea para ser Patrocinador y Declaración de Apoyo Económico, y lo recibe solo en línea mediante una cuenta de USCIS. Imverica prepara un borrador con las respuestas del patrocinador; este las ingresa, revisa y envía en su propia cuenta. Qué procesos de parole están abiertos lo define USCIS.'
+    }
+  },
+  ar11: {
+    code: 'AR-11', slug: '/ar-11-change-of-address', agency: 'USCIS', official: 'https://www.uscis.gov/ar-11',
+    name: { en: "Alien's Change of Address Card", ru: 'уведомление USCIS о смене адреса', uk: 'повідомлення USCIS про зміну адреси', es: 'tarjeta de cambio de dirección' },
+    purpose: {
+      en: "USCIS labels Form AR-11 as the Alien's Change of Address Card and publishes how and when to report a new address, including online. Imverica can prepare the form with the address details the client provides.",
+      ru: 'USCIS называет AR-11 уведомлением о смене адреса (Alien’s Change of Address Card) и сам публикует, как и когда сообщать новый адрес, в том числе онлайн. Imverica может подготовить форму по адресным данным, которые даёт клиент.',
+      uk: 'USCIS називає AR-11 повідомленням про зміну адреси (Alien’s Change of Address Card) і сам публікує, як і коли повідомляти нову адресу, зокрема онлайн. Imverica може підготувати форму за адресними даними, які надає клієнт.',
+      es: 'USCIS denomina al AR-11 Tarjeta de Cambio de Dirección y publica cómo y cuándo informar una nueva dirección, incluso en línea. Imverica puede preparar el formulario con los datos de dirección que el cliente proporciona.'
     }
   },
   eoir: {
@@ -167,8 +244,12 @@ const v = VARIANTS[kind];
 const t = COPY[lang];
 const canonical = `https://imverica.com${prefix}${v.slug}`;
 const heading = `${v.code} — ${t.heading}`;
-const title = `${v.code}: ${t.title} | Imverica`;
-const description = `${v.code} — ${t.description}`;
+// Search titles name the form ("I-912 Request for Fee Waiver"), which is
+// what people type, then the service and the place.
+const SHORT: Record<Locale, string> = { en: 'Document Preparation in California', ru: 'подготовка документов в Калифорнии', uk: 'підготовка документів у Каліфорнії', es: 'preparación de documentos en California' };
+const formName = v.name[lang].charAt(0).toUpperCase() + v.name[lang].slice(1);
+const title = `${v.code} ${formName} — ${SHORT[lang]} | Imverica`;
+const description = `${v.code} (${v.name[lang]}) — ${t.description}`;
 const faq: FaqItem[] = t.faqs.map(([q, a]) => ({ q, a }));
 const serviceSchema = {
   '@context': 'https://schema.org', '@type': 'Service',
