@@ -1,0 +1,30 @@
+---
+/** List of California cities with an immigration-documents page, by region. */
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Hero from '~/components/Hero.astro';
+import LandingBody from '~/components/LandingBody.astro';
+import { LOCALES, type Locale } from '~/data/i18n';
+import { CITIES, CITY_SECTION_SLUG, REGION_NAME, type City } from '~/data/immigrationCities';
+
+interface Props { lang?: Locale }
+const { lang = 'en' } = Astro.props as Props;
+const prefix = LOCALES[lang].prefix;
+const T: Record<Locale, { title: string; description: string; heading: string; sub: string; note: string }> = {
+  en: { title: 'Immigration Document Preparation Across California — Cities | Imverica', description: 'USCIS form preparation for clients in Los Angeles, San Diego, San Francisco, San Jose, Sacramento, Fresno, Redding and other California cities — remote, in four languages.', heading: 'Immigration documents across California', sub: 'USCIS forms you chose, prepared at your direction for clients anywhere in California. Remote, in English, Russian, Ukrainian and Spanish.', note: 'Imverica is not a law firm and does not give legal advice.' },
+  ru: { title: 'Иммиграционные документы по всей Калифорнии — города | Imverica', description: 'Подготовка форм USCIS для клиентов в Лос-Анджелесе, Сан-Диего, Сан-Франциско, Сан-Хосе, Сакраменто, Фресно, Реддинге и других городах Калифорнии — удалённо, на четырёх языках.', heading: 'Иммиграционные документы по всей Калифорнии', sub: 'Формы USCIS, которые вы выбрали, — подготовка по вашему поручению для клиентов в любом городе Калифорнии. Удалённо, на русском, украинском, английском и испанском.', note: 'Imverica не является юридической фирмой и не даёт юридических консультаций.' },
+  uk: { title: 'Імміграційні документи по всій Каліфорнії — міста | Imverica', description: 'Підготовка форм USCIS для клієнтів у Лос-Анджелесі, Сан-Дієго, Сан-Франциско, Сан-Хосе, Сакраменто, Фресно, Реддінгу та інших містах Каліфорнії — дистанційно, чотирма мовами.', heading: 'Імміграційні документи по всій Каліфорнії', sub: 'Форми USCIS, які ви обрали, — підготовка за вашим дорученням для клієнтів у будь-якому місті Каліфорнії. Дистанційно, українською, російською, англійською та іспанською.', note: 'Imverica не є юридичною фірмою і не надає юридичних консультацій.' },
+  es: { title: 'Preparación de documentos de inmigración en California — ciudades | Imverica', description: 'Preparación de formularios de USCIS para clientes en Los Ángeles, San Diego, San Francisco, San José, Sacramento, Fresno, Redding y otras ciudades de California — a distancia, en cuatro idiomas.', heading: 'Documentos de inmigración en toda California', sub: 'Los formularios de USCIS que usted eligió, preparados bajo su dirección para clientes en cualquier ciudad de California. A distancia, en español, inglés, ruso y ucraniano.', note: 'Imverica no es un bufete de abogados y no da asesoría legal. No somos notarios públicos.' }
+};
+const t = T[lang];
+const regions = [...new Set(CITIES.map((c) => c.region))] as City['region'][];
+---
+<BaseLayout title={t.title} description={t.description} canonical={`https://imverica.com${prefix}${CITY_SECTION_SLUG}`} slug={CITY_SECTION_SLUG} lang={lang} availableLocales={['en', 'ru', 'uk', 'es']}>
+  <Hero lang={lang} heading={t.heading} sub={t.sub} />
+  <LandingBody>
+    {regions.map((r) => <>
+      <h2>{REGION_NAME[r][lang]}</h2>
+      <p>{CITIES.filter((c) => c.region === r).map((c, i) => <>{i > 0 && ' · '}<a href={`${prefix}${CITY_SECTION_SLUG}/${c.slug}`}>{c.name[lang]}</a></>)}</p>
+    </>)}
+    <p><small>{t.note}</small></p>
+  </LandingBody>
+</BaseLayout>

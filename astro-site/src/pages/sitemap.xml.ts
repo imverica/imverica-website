@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import fs from 'node:fs';
 import path from 'node:path';
 import { LOCALES, localizedPath } from '~/data/i18n';
+import { CITIES, CITY_SECTION_SLUG } from '~/data/immigrationCities';
 
 /**
  * Hand-rolled sitemap with hreflang alternates per URL.
@@ -22,6 +23,8 @@ interface SitemapEntry {
   translatedLocales: ('ru' | 'uk' | 'es')[];
   /** false for pages that exist only in translation (e.g. /ru/sacramento). */
   en?: boolean;
+  /** Built from a dynamic route ([city].astro) in all four languages. */
+  dynamic?: boolean;
 }
 
 const URLS: SitemapEntry[] = [
@@ -108,7 +111,10 @@ const URLS: SitemapEntry[] = [
   { slug: '/eoir-40-suspension-of-deportation', priority: 0.7, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
   // Russian / Ukrainian community page with no English version
   { slug: '/sacramento', priority: 0.6, changefreq: 'monthly', translatedLocales: ['ru', 'uk'], en: false },
-  { slug: '/terms.html', priority: 0.3, changefreq: 'yearly', translatedLocales: [] }
+  { slug: '/terms.html', priority: 0.3, changefreq: 'yearly', translatedLocales: [] },
+  // Immigration-documents city pages (dynamic route, all four languages).
+  { slug: CITY_SECTION_SLUG, priority: 0.7, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
+  ...CITIES.map((city): SitemapEntry => ({ slug: `${CITY_SECTION_SLUG}/${city.slug}`, priority: 0.7, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'], dynamic: true }))
 ];
 
 type Loc = 'en' | 'ru' | 'uk' | 'es';
@@ -122,6 +128,7 @@ function pageExists(href: string): boolean {
 }
 function localesFor(entry: SitemapEntry): Loc[] {
   const all: Loc[] = entry.en === false ? ['ru', 'uk', 'es'] : ['en', 'ru', 'uk', 'es'];
+  if (entry.dynamic) return all;
   return all.filter((l) => pageExists(localizedPath(l, entry.slug)));
 }
 

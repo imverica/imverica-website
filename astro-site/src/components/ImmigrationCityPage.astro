@@ -1,0 +1,237 @@
+---
+/**
+ * "Immigration document preparation in <city>" landing page, in four
+ * languages. Immigration-consultant work (USCIS forms the client chose) is
+ * offered statewide and remotely; California court forms are not promoted
+ * here. The client chooses the form; the page lists what we prepare and
+ * links to the official USCIS sources.
+ */
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Hero from '~/components/Hero.astro';
+import LandingBody from '~/components/LandingBody.astro';
+import FaqBlock from '~/components/FaqBlock.astro';
+import CTAStrip from '~/components/CTAStrip.astro';
+import { faqSchema, type FaqItem } from '~/data/orgSchema';
+import { LOCALES, type Locale } from '~/data/i18n';
+import { CITIES, CITY_BY_SLUG, CITY_SECTION_SLUG, REGION_NAME, type City } from '~/data/immigrationCities';
+
+interface Props { lang?: Locale; city: City }
+const { lang = 'en', city } = Astro.props as Props;
+const prefix = LOCALES[lang].prefix;
+const slug = `${CITY_SECTION_SLUG}/${city.slug}`;
+const canonical = `https://imverica.com${prefix}${slug}`;
+const n = city.name[lang];
+const county = city.county;
+const region = REGION_NAME[city.region][lang];
+const fill = (s: string) => s.replaceAll('{city}', n).replaceAll('{county}', county).replaceAll('{region}', region);
+// Two wordings for the opening, so neighbouring city pages do not read the same.
+const variant = CITIES.findIndex((x) => x.slug === city.slug) % 2;
+
+const FORMS: [string, string, Record<Locale, string>][] = [
+  ['I-130', '/i-130-family-petition', { en: 'family petition', ru: 'семейная петиция', uk: 'сімейна петиція', es: 'petición familiar' }],
+  ['I-485', '/i-485-help', { en: 'adjustment of status (green card)', ru: 'смена статуса (грин-карта)', uk: 'зміна статусу (грін-карта)', es: 'ajuste de estatus (green card)' }],
+  ['I-765', '/i-765-work-permit-help', { en: 'work permit', ru: 'разрешение на работу', uk: 'дозвіл на роботу', es: 'permiso de trabajo' }],
+  ['I-131', '/i-131-travel-document', { en: 'travel document', ru: 'документ для поездок', uk: 'документ для поїздок', es: 'documento de viaje' }],
+  ['I-90', '/i-90-green-card-renewal', { en: 'green card renewal or replacement', ru: 'продление или замена грин-карты', uk: 'поновлення або заміна грін-карти', es: 'renovación o reemplazo de green card' }],
+  ['I-751', '/i-751-remove-conditions', { en: 'removing conditions on residence', ru: 'снятие условий с грин-карты', uk: 'зняття умов з грін-карти', es: 'quitar condiciones de la residencia' }],
+  ['I-864', '/i-864-affidavit-of-support', { en: 'affidavit of support', ru: 'аффидевит о поддержке', uk: 'афідевіт про підтримку', es: 'declaración de patrocinio' }],
+  ['N-400', '/n-400-citizenship-help', { en: 'naturalization', ru: 'гражданство (натурализация)', uk: 'громадянство (натуралізація)', es: 'naturalización' }],
+  ['I-589', '/i-589-asylum-help', { en: 'asylum application', ru: 'заявление на убежище', uk: 'заява на притулок', es: 'solicitud de asilo' }],
+  ['TPS', '/tps', { en: 'Temporary Protected Status', ru: 'временный защищённый статус', uk: 'тимчасовий захищений статус', es: 'Estatus de Protección Temporal' }],
+  ['U4U', '/u4u', { en: 'Uniting for Ukraine', ru: 'Uniting for Ukraine', uk: 'Uniting for Ukraine', es: 'Uniting for Ukraine' }],
+  ['I-912', '/i-912-fee-waiver', { en: 'fee waiver request', ru: 'освобождение от пошлины', uk: 'звільнення від мита', es: 'exención de tarifas' }]
+];
+
+const T: Record<Locale, {
+  title: string; description: string; eyebrow: string; heading: string; sub: string; start: string;
+  intro: [string, string]; formsHeading: string; formsNote: string; howHeading: string; how: [string, string][];
+  officeHeading: string; officeText: string; officeLink: string; nearbyHeading: string; blogHeading: string;
+  allCities: string; faqHeading: string; faqs: [string, string][]; ctaHeading: string; ctaSub: string; notice: string;
+}> = {
+  en: {
+    title: 'Immigration Document Preparation in {city}, CA — USCIS Forms | Imverica',
+    description: 'USCIS form preparation for {city} residents, remotely, in English, Russian, Ukrainian and Spanish. You choose the form; we prepare it at your direction. Not a law firm.',
+    eyebrow: '{city} · {county} County · USCIS forms · remote',
+    heading: 'Immigration documents in {city}',
+    sub: 'USCIS forms you have chosen, prepared at your direction and delivered remotely to {city}. English, Russian, Ukrainian and Spanish. No office visit needed.',
+    start: 'Start my USCIS form',
+    intro: [
+      'Imverica prepares USCIS forms for clients in {city} and across {county} County without an office visit: you answer questions online in your language, we type your answers into the current edition of the form you selected, and you review, sign and file.',
+      'If you live in {city} ({county} County) and already know which USCIS form you want to file, Imverica can prepare it for you remotely. Everything happens online — questions in your language, a draft for your review, and a filing-ready packet you sign and send.'
+    ],
+    formsHeading: 'USCIS forms we prepare for {city} clients',
+    formsNote: 'You choose the form. If you are not sure which one applies, the official list is at uscis.gov/forms; whether a form fits your situation is a legal question for an attorney.',
+    howHeading: 'How it works from {city}',
+    how: [['Choose', 'Tell us the form number you selected.'], ['Answer', 'Answer the questions online in English, Russian, Ukrainian or Spanish.'], ['Review', 'Check the prepared draft and ask for corrections.'], ['Sign and file', 'Sign and file with USCIS yourself; we can include a filing checklist.']],
+    officeHeading: 'Your USCIS office',
+    officeText: 'USCIS assigns field offices and biometrics appointments by ZIP code. Use the official USCIS office locator to see which office serves your address in {city}.',
+    officeLink: 'USCIS — Find a USCIS office',
+    nearbyHeading: 'Nearby cities we serve',
+    blogHeading: 'Guides for {city}',
+    allCities: 'All California cities',
+    faqHeading: 'Questions from {city} clients',
+    faqs: [
+      ['Do I need to come to an office in {city}?', 'No. The service is remote: questions online, documents uploaded to your secure account, and the prepared draft delivered to you for review.'],
+      ['Which USCIS office handles a case from {city}?', 'USCIS decides this by ZIP code. Check the official USCIS office locator; Imverica does not choose or change the office.'],
+      ['Can you tell me which form to file?', 'No. You choose the form. Choosing a form or judging eligibility is legal advice; for that, consult a licensed attorney or a DOJ-accredited representative.'],
+      ['Which languages do you work in?', 'English, Russian, Ukrainian and Spanish. The forms themselves are filed in English.']
+    ],
+    ctaHeading: 'Ready to prepare your USCIS form in {city}?',
+    ctaSub: 'Tell us the form you chose. Scope, flat fee and schedule are confirmed in writing before work begins.',
+    notice: 'Imverica Legal Solutions is not a law firm and does not give legal advice. Registered and bonded California Immigration Consultant; documents are prepared at the client’s direction.'
+  },
+  ru: {
+    title: 'Иммиграционные документы — {city}, Калифорния — формы USCIS | Imverica',
+    description: 'Подготовка форм USCIS для жителей города {city} удалённо, на русском, украинском, английском и испанском. Вы выбираете форму — мы готовим её по вашему поручению. Не юридическая фирма.',
+    eyebrow: '{city} · округ {county} · формы USCIS · удалённо',
+    heading: 'Иммиграционные документы — {city}',
+    sub: 'Формы USCIS, которые вы выбрали, — подготовка по вашему поручению, удалённо для жителей города {city}. На русском, украинском, английском и испанском. Приезжать в офис не нужно.',
+    start: 'Начать мою форму USCIS',
+    intro: [
+      'Imverica готовит формы USCIS для клиентов в городе {city} и по всему округу {county} без визита в офис: вы отвечаете на вопросы онлайн на своём языке, мы вносим ответы в актуальную редакцию выбранной вами формы, а вы проверяете, подписываете и подаёте.',
+      'Если вы живёте в городе {city} (округ {county}) и уже знаете, какую форму USCIS хотите подать, Imverica подготовит её удалённо. Всё происходит онлайн: вопросы на вашем языке, черновик для проверки и готовый к подаче пакет, который вы подписываете и отправляете.'
+    ],
+    formsHeading: 'Формы USCIS, которые мы готовим для клиентов из города {city}',
+    formsNote: 'Форму выбираете вы. Если не уверены, официальный список — на uscis.gov/forms; подходит ли форма к вашей ситуации — юридический вопрос для адвоката.',
+    howHeading: 'Как это работает из города {city}',
+    how: [['Выбор', 'Сообщите номер выбранной формы.'], ['Ответы', 'Ответьте на вопросы онлайн на русском, украинском, английском или испанском.'], ['Проверка', 'Проверьте готовый черновик и попросите исправления.'], ['Подпись и подача', 'Подпишите и подайте в USCIS сами; можем приложить памятку по подаче.']],
+    officeHeading: 'Ваш офис USCIS',
+    officeText: 'USCIS назначает офис и приём для биометрии по почтовому индексу (ZIP). Какой офис обслуживает ваш адрес в городе {city}, смотрите в официальном поиске офисов USCIS.',
+    officeLink: 'USCIS — поиск офиса',
+    nearbyHeading: 'Соседние города',
+    blogHeading: 'Статьи о городе {city}',
+    allCities: 'Все города Калифорнии',
+    faqHeading: 'Вопросы клиентов из города {city}',
+    faqs: [
+      ['Нужно ли приезжать в офис в городе {city}?', 'Нет. Услуга удалённая: вопросы онлайн, документы — в защищённый личный кабинет, готовый черновик — вам на проверку.'],
+      ['Какой офис USCIS ведёт дело из города {city}?', 'Это решает USCIS по почтовому индексу. Смотрите официальный поиск офисов USCIS; Imverica офис не выбирает и не меняет.'],
+      ['Скажете, какую форму подавать?', 'Нет. Форму выбираете вы. Выбор формы и оценка права на льготу — юридическая консультация; за ней обратитесь к лицензированному адвокату или DOJ-аккредитованному представителю.'],
+      ['На каких языках вы работаете?', 'На русском, украинском, английском и испанском. Сами формы подаются на английском.']
+    ],
+    ctaHeading: 'Готовы подготовить форму USCIS в городе {city}?',
+    ctaSub: 'Сообщите, какую форму вы выбрали. Объём, фиксированная цена и сроки подтверждаются письменно до начала работы.',
+    notice: 'Imverica Legal Solutions не является юридической фирмой и не даёт юридических консультаций. Зарегистрированный иммиграционный консультант Калифорнии с залогом; документы готовятся по поручению клиента.'
+  },
+  uk: {
+    title: 'Імміграційні документи — {city}, Каліфорнія — форми USCIS | Imverica',
+    description: 'Підготовка форм USCIS для мешканців міста {city} дистанційно, українською, російською, англійською та іспанською. Ви обираєте форму — ми готуємо її за вашим дорученням. Не юридична фірма.',
+    eyebrow: '{city} · округ {county} · форми USCIS · дистанційно',
+    heading: 'Імміграційні документи — {city}',
+    sub: 'Форми USCIS, які ви обрали, — підготовка за вашим дорученням, дистанційно для мешканців міста {city}. Українською, російською, англійською та іспанською. Приїжджати до офісу не потрібно.',
+    start: 'Почати мою форму USCIS',
+    intro: [
+      'Imverica готує форми USCIS для клієнтів у місті {city} та по всьому округу {county} без візиту до офісу: ви відповідаєте на запитання онлайн своєю мовою, ми вносимо відповіді до актуальної редакції обраної вами форми, а ви перевіряєте, підписуєте й подаєте.',
+      'Якщо ви живете в місті {city} (округ {county}) і вже знаєте, яку форму USCIS хочете подати, Imverica підготує її дистанційно. Усе відбувається онлайн: запитання вашою мовою, чернетка для перевірки та готовий до подання пакет, який ви підписуєте й надсилаєте.'
+    ],
+    formsHeading: 'Форми USCIS, які ми готуємо для клієнтів з міста {city}',
+    formsNote: 'Форму обираєте ви. Якщо не впевнені, офіційний список — на uscis.gov/forms; чи підходить форма до вашої ситуації — юридичне питання для адвоката.',
+    howHeading: 'Як це працює з міста {city}',
+    how: [['Вибір', 'Повідомте номер обраної форми.'], ['Відповіді', 'Дайте відповіді онлайн українською, російською, англійською чи іспанською.'], ['Перевірка', 'Перевірте готову чернетку й попросіть виправлення.'], ['Підпис і подання', 'Підпишіть і подайте до USCIS самі; можемо додати пам’ятку щодо подання.']],
+    officeHeading: 'Ваш офіс USCIS',
+    officeText: 'USCIS призначає офіс і прийом для біометрії за поштовим індексом (ZIP). Який офіс обслуговує вашу адресу в місті {city}, дивіться в офіційному пошуку офісів USCIS.',
+    officeLink: 'USCIS — пошук офісу',
+    nearbyHeading: 'Сусідні міста',
+    blogHeading: 'Статті про місто {city}',
+    allCities: 'Усі міста Каліфорнії',
+    faqHeading: 'Запитання клієнтів з міста {city}',
+    faqs: [
+      ['Чи потрібно приїжджати до офісу в місті {city}?', 'Ні. Послуга дистанційна: запитання онлайн, документи — до захищеного особистого кабінету, готова чернетка — вам на перевірку.'],
+      ['Який офіс USCIS веде справу з міста {city}?', 'Це вирішує USCIS за поштовим індексом. Дивіться офіційний пошук офісів USCIS; Imverica офіс не обирає і не змінює.'],
+      ['Скажете, яку форму подавати?', 'Ні. Форму обираєте ви. Вибір форми й оцінка права на пільгу — юридична консультація; по неї зверніться до ліцензованого адвоката або DOJ-акредитованого представника.'],
+      ['Якими мовами ви працюєте?', 'Українською, російською, англійською та іспанською. Самі форми подаються англійською.']
+    ],
+    ctaHeading: 'Готові підготувати форму USCIS у місті {city}?',
+    ctaSub: 'Повідомте, яку форму ви обрали. Обсяг, фіксована ціна й строки підтверджуються письмово до початку роботи.',
+    notice: 'Imverica Legal Solutions не є юридичною фірмою і не надає юридичних консультацій. Зареєстрований імміграційний консультант Каліфорнії із заставою; документи готуються за дорученням клієнта.'
+  },
+  es: {
+    title: 'Preparación de documentos de inmigración en {city}, CA — formularios de USCIS | Imverica',
+    description: 'Preparación de formularios de USCIS para residentes de {city}, a distancia, en español, inglés, ruso y ucraniano. Usted elige el formulario; lo preparamos bajo su dirección. No somos un bufete de abogados.',
+    eyebrow: '{city} · condado de {county} · formularios de USCIS · a distancia',
+    heading: 'Documentos de inmigración en {city}',
+    sub: 'Los formularios de USCIS que usted eligió, preparados bajo su dirección y a distancia para residentes de {city}. En español, inglés, ruso y ucraniano. No necesita ir a una oficina.',
+    start: 'Empezar mi formulario de USCIS',
+    intro: [
+      'Imverica prepara formularios de USCIS para clientes en {city} y en todo el condado de {county} sin visitar una oficina: usted responde preguntas en línea en su idioma, escribimos sus respuestas en la edición vigente del formulario que eligió, y usted revisa, firma y presenta.',
+      'Si vive en {city} (condado de {county}) y ya sabe qué formulario de USCIS quiere presentar, Imverica puede prepararlo a distancia. Todo es en línea: preguntas en su idioma, un borrador para su revisión y un paquete listo para firmar y enviar.'
+    ],
+    formsHeading: 'Formularios de USCIS que preparamos para clientes de {city}',
+    formsNote: 'Usted elige el formulario. Si no está seguro, la lista oficial está en uscis.gov/forms; si un formulario aplica a su situación es una pregunta legal para un abogado.',
+    howHeading: 'Cómo funciona desde {city}',
+    how: [['Elegir', 'Díganos el número del formulario que eligió.'], ['Responder', 'Responda las preguntas en línea en español, inglés, ruso o ucraniano.'], ['Revisar', 'Revise el borrador y pida correcciones.'], ['Firmar y presentar', 'Firme y presente ante USCIS usted mismo; podemos incluir una lista de verificación.']],
+    officeHeading: 'Su oficina de USCIS',
+    officeText: 'USCIS asigna oficinas y citas de biometría según el código postal. Use el localizador oficial de oficinas de USCIS para ver qué oficina atiende su dirección en {city}.',
+    officeLink: 'USCIS — Buscar una oficina',
+    nearbyHeading: 'Ciudades cercanas',
+    blogHeading: 'Guías para {city}',
+    allCities: 'Todas las ciudades de California',
+    faqHeading: 'Preguntas de clientes de {city}',
+    faqs: [
+      ['¿Tengo que ir a una oficina en {city}?', 'No. El servicio es a distancia: preguntas en línea, documentos en su cuenta segura y el borrador listo para su revisión.'],
+      ['¿Qué oficina de USCIS lleva un caso de {city}?', 'USCIS lo decide por código postal. Consulte el localizador oficial de USCIS; Imverica no elige ni cambia la oficina.'],
+      ['¿Me pueden decir qué formulario presentar?', 'No. Usted elige el formulario. Elegir un formulario o juzgar la elegibilidad es asesoría legal; para eso consulte a un abogado con licencia o a un representante acreditado por el DOJ.'],
+      ['¿En qué idiomas trabajan?', 'Español, inglés, ruso y ucraniano. Los formularios se presentan en inglés.']
+    ],
+    ctaHeading: '¿Listo para preparar su formulario de USCIS en {city}?',
+    ctaSub: 'Díganos qué formulario eligió. El alcance, la tarifa fija y el plazo se confirman por escrito antes de empezar.',
+    notice: 'Imverica Legal Solutions no es un bufete de abogados y no da asesoría legal. Consultor de inmigración registrado y afianzado en California; los documentos se preparan bajo la dirección del cliente. No somos notarios públicos.'
+  }
+};
+const t = T[lang];
+const faq: FaqItem[] = t.faqs.map(([q, a]) => ({ q: fill(q), a: fill(a) }));
+const nearby = city.nearby.map((s) => CITY_BY_SLUG[s]).filter(Boolean);
+const schema = {
+  '@context': 'https://schema.org', '@type': 'Service',
+  name: fill(t.heading), serviceType: 'Immigration document preparation (USCIS forms)',
+  url: canonical, provider: { '@id': 'https://imverica.com/#organization' },
+  areaServed: [{ '@type': 'City', name: `${city.name.en}, California` }, { '@type': 'AdministrativeArea', name: `${county} County, California` }],
+  availableLanguage: ['English', 'Russian', 'Ukrainian', 'Spanish'],
+  description: fill(t.description)
+};
+---
+<BaseLayout title={fill(t.title)} description={fill(t.description)} canonical={canonical} slug={slug} lang={lang} availableLocales={['en', 'ru', 'uk', 'es']} jsonLd={[schema, faqSchema(faq)]}>
+  <Hero lang={lang} eyebrow={fill(t.eyebrow)} heading={fill(t.heading)} sub={fill(t.sub)} ctaPrimary={{ href: `${prefix}/#get-started`, text: t.start }} ctaSecondary={{ href: 'tel:+19163993992', text: '📞 +1 (916) 399-3992' }} />
+  <LandingBody related={[
+    { href: `${prefix}${CITY_SECTION_SLUG}`, label: t.allCities },
+    { href: `${prefix}/pricing`, label: lang === 'en' ? 'Pricing' : lang === 'ru' ? 'Цены' : lang === 'uk' ? 'Ціни' : 'Precios' },
+    { href: `${prefix}/immigration`, label: 'USCIS' }
+  ]}>
+    <p class="lead">{fill(t.intro[variant])}</p>
+    <h2>{fill(t.formsHeading)}</h2>
+    <ul>{FORMS.map(([code, href, label]) => <li><a href={`${prefix}${href}`}><strong>{code}</strong></a> — {label[lang]}</li>)}</ul>
+    <p>{t.formsNote}</p>
+    <h2>{fill(t.howHeading)}</h2>
+    <ol>{t.how.map(([label, text]) => <li><strong>{label}:</strong> {text}</li>)}</ol>
+    <h2>{t.officeHeading}</h2>
+    <p>{fill(t.officeText)} <a href="https://www.uscis.gov/about-us/find-a-uscis-office/field-offices" target="_blank" rel="noopener">{t.officeLink} ↗</a></p>
+    {nearby.length > 0 && <>
+      <h2>{t.nearbyHeading}</h2>
+      <p>{nearby.map((x, i) => <>{i > 0 && ' · '}<a href={`${prefix}${CITY_SECTION_SLUG}/${x.slug}`}>{x.name[lang]}</a></>)}</p>
+    </>}
+    <div class="city-blog" data-city-blog={city.slug} data-lang={lang} hidden>
+      <h2>{fill(t.blogHeading)}</h2>
+      <ul class="city-blog-list"></ul>
+    </div>
+    <p class="city-notice"><small>{t.notice}</small></p>
+  </LandingBody>
+  <FaqBlock heading={fill(t.faqHeading)} items={faq} />
+  <CTAStrip lang={lang} heading={fill(t.ctaHeading)} sub={t.ctaSub} primaryHref={`${prefix}/#get-started`} primaryText={t.start} />
+  <script is:inline>
+    // Blog posts about this city, from /api/blog (hidden when there are none).
+    (function () {
+      var box = document.querySelector('[data-city-blog]');
+      if (!box || !window.fetch) return;
+      fetch('/api/blog?city=' + encodeURIComponent(box.getAttribute('data-city-blog')) + '&lang=' + box.getAttribute('data-lang') + '&limit=5')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || !d.posts || !d.posts.length) return;
+          var list = box.querySelector('ul');
+          d.posts.forEach(function (p) {
+            var li = document.createElement('li'); var a = document.createElement('a');
+            a.href = p.url; a.textContent = p.title; li.appendChild(a); list.appendChild(li);
+          });
+          box.hidden = false;
+        }).catch(function () {});
+    })();
+  </script>
+</BaseLayout>

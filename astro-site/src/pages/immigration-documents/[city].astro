@@ -1,0 +1,7 @@
+---
+import ImmigrationCityPage from '~/components/ImmigrationCityPage.astro';
+import { CITIES, type City } from '~/data/immigrationCities';
+export function getStaticPaths() { return CITIES.map((city) => ({ params: { city: city.slug }, props: { city } })); }
+const { city } = Astro.props as { city: City };
+---
+<ImmigrationCityPage lang="en" city={city} />

@@ -30,7 +30,10 @@ export const LOCALES: Record<Locale, LocaleMeta> = {
 
 export const SUPPORTED_LOCALES: Locale[] = ['en', 'ru', 'uk', 'es'];
 
+import { CITIES as IMMIGRATION_CITIES } from './immigrationCities';
 const translatedSlugs = new Set<string>([
+  ...IMMIGRATION_CITIES.map((city) => `/immigration-documents/${city.slug}`),
+  '/immigration-documents',
   '/',
   '/i-485-help',
   '/i-589-asylum-help',
