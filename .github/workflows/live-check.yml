@@ -1,0 +1,35 @@
+name: Live site check
+
+# Opens key pages of the live site and prints status codes and a few
+# markers (titles, robots, blog placeholders). Started by hand. No deploy.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open pages
+        run: |
+          fail=0
+          for u in / /blog/ /ru/blog/ /ua/blog/ /mx/blog/ "/api/blog?lang=en" /blog-sitemap.xml /robots.txt \
+                   /immigration-documents/ /immigration-documents/los-angeles/ /ru/immigration-documents/redding/ \
+                   /mx/immigration-documents/san-diego/ /pricing/ /api/uscis-fees /blog/no-such-post/; do
+            code=$(curl -s -o /tmp/page -w '%{http_code}' --max-time 30 "https://imverica.com$u")
+            echo "$code $u"
+            case "$u:$code" in /blog/no-such-post/:404) ;; *:200) ;; *) fail=1 ;; esac
+            if grep -q '__BLOG_' /tmp/page; then echo "  placeholder left on page"; fail=1; fi
+          done
+          echo "--- /blog/"
+          curl -s https://imverica.com/blog/ | grep -oE '<title>[^<]*</title>|<meta name="robots"[^>]*>|<link rel="canonical"[^>]*>' 
+          echo "--- /api/blog"
+          curl -s "https://imverica.com/api/blog?lang=en"; echo
+          echo "--- robots"
+          curl -s https://imverica.com/robots.txt | grep -iE 'sitemap|blog'
+          echo "--- background function without key (expect 202 accepted, then refused inside)"
+          curl -s -o /dev/null -w '%{http_code}\n' -X POST https://imverica.com/.netlify/functions/blog-generate-background
+          exit $fail
