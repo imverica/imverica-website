@@ -17,6 +17,7 @@ const { adminLink } = require('./blog-admin');
 const { notifyOwners } = require('./owner-notify');
 const { shareEverywhere } = require('./meta-post');
 const CITIES = require('../data/california-cities.json');
+const { siteOrigin } = require('./site-origin');
 
 const SITE = 'https://imverica.com';
 const CITY_PAGES = new Set(CITIES.map((c) => c.slug));
@@ -173,7 +174,9 @@ async function generateNext({ now = new Date() } = {}) {
       message: `${post.social}\n\n${url}`,
       link: url,
       caption: `${post.social}\n\n${{ en: 'Full article: link in bio · imverica.com/blog', ru: 'Полная статья: ссылка в профиле · imverica.com/ru/blog', uk: 'Повна стаття: посилання в профілі · imverica.com/ua/blog', es: 'Artículo completo: enlace en la biografía · imverica.com/mx/blog' }[post.lang]}`,
-      imageUrl: `${SITE}/og/og-${post.lang}.jpg`
+      // Meta fetches the image itself; the Netlify address avoids the
+      // Cloudflare challenge on imverica.com.
+      imageUrl: `${siteOrigin()}/og/og-${post.lang}.jpg`
     });
     await savePost({ ...post, social });
   }

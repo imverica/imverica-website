@@ -52,6 +52,15 @@
 # Existing Netlify functions stay as-is — proxy through.
 /.netlify/functions/*                                              /.netlify/functions/:splat               200
 
+# Blog in other languages (served by the blog function; see netlify.toml).
+# Must stay above the language 404 rules below, which would catch them.
+/ru/blog                                                            /.netlify/functions/blog                 200
+/ru/blog/*                                                          /.netlify/functions/blog                 200
+/ua/blog                                                            /.netlify/functions/blog                 200
+/ua/blog/*                                                          /.netlify/functions/blog                 200
+/mx/blog                                                            /.netlify/functions/blog                 200
+/mx/blog/*                                                          /.netlify/functions/blog                 200
+
 # Unknown paths under a language prefix get that language's 404 page
 # (status stays 404). Not forced, so real files and the rules above win.
 /ru/*                                                              /ru/404/index.html                       404

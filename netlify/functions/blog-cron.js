@@ -5,10 +5,11 @@
  * Set BLOG_GENERATE=off to pause the blog without a code change.
  */
 const { adminSig } = require('./lib/blog-admin');
+const { siteOrigin } = require('./lib/site-origin');
 
 exports.handler = async () => {
   if (String(process.env.BLOG_GENERATE || '').toLowerCase() === 'off') return { statusCode: 200, body: 'paused' };
-  const origin = process.env.URL || 'https://imverica.com';
+  const origin = siteOrigin();
   try {
     const res = await fetch(`${origin}/.netlify/functions/blog-generate-background`, {
       method: 'POST',

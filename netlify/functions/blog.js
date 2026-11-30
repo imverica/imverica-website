@@ -17,6 +17,7 @@ const { esc } = require('./lib/blog-markdown');
 const { COPY, DATE_LOCALE } = require('./lib/blog-copy');
 const { adminSig, checkSig } = require('./lib/blog-admin');
 const CITIES = require('./data/california-cities.json');
+const { siteOrigin } = require('./lib/site-origin');
 
 const SITE = 'https://imverica.com';
 const PER_PAGE = 12;
@@ -40,7 +41,7 @@ async function loadShell(lang) {
     try { html = fs.readFileSync(file, 'utf8'); break; } catch { /* next */ }
   }
   if (!html) {
-    const origin = process.env.URL || SITE;
+    const origin = siteOrigin();
     const res = await fetch(`${origin}/blog-template/${lang}/`, { signal: AbortSignal.timeout(5000) });
     if (!res.ok) throw new Error(`shell ${lang}: ${res.status}`);
     html = await res.text();

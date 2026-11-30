@@ -183,7 +183,8 @@ included_files = [
   status = 200
 
 # Blog: posts live in Netlify Blobs and are served by the blog function
-# (no deploy per post). See netlify/functions/blog.js.
+# (no deploy per post). See netlify/functions/blog.js. The /ru, /ua, /mx
+# blog rules live in astro-site/public/_redirects, above the language 404s.
 [[redirects]]
   from = "/api/blog"
   to = "/.netlify/functions/blog"
@@ -201,36 +202,6 @@ included_files = [
 
 [[redirects]]
   from = "/blog/*"
-  to = "/.netlify/functions/blog"
-  status = 200
-
-[[redirects]]
-  from = "/ru/blog"
-  to = "/.netlify/functions/blog"
-  status = 200
-
-[[redirects]]
-  from = "/ru/blog/*"
-  to = "/.netlify/functions/blog"
-  status = 200
-
-[[redirects]]
-  from = "/ua/blog"
-  to = "/.netlify/functions/blog"
-  status = 200
-
-[[redirects]]
-  from = "/ua/blog/*"
-  to = "/.netlify/functions/blog"
-  status = 200
-
-[[redirects]]
-  from = "/mx/blog"
-  to = "/.netlify/functions/blog"
-  status = 200
-
-[[redirects]]
-  from = "/mx/blog/*"
   to = "/.netlify/functions/blog"
   status = 200
 

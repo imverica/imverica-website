@@ -147,7 +147,7 @@ const BAD = GOOD.replace('the form establishes a family relationship.', 'you sho
   const fb = calls.graph.find((c) => c.url.endsWith('/111/feed'));
   assert.ok(fb && fb.params.link === r.url && fb.params.message.includes(r.url), 'Facebook link post');
   const igMedia = calls.graph.find((c) => c.url.endsWith('/222/media'));
-  assert.ok(igMedia && igMedia.params.image_url === 'https://imverica.com/og/og-en.jpg' && /link in bio/.test(igMedia.params.caption), 'Instagram image + caption');
+  assert.ok(igMedia && igMedia.params.image_url === 'https://tourmaline-sunshine-788c33.netlify.app/og/og-en.jpg' && /link in bio/.test(igMedia.params.caption), 'Instagram image + caption');
   assert.ok(calls.graph.some((c) => c.url.endsWith('/222/media_publish') && c.params.creation_id === 'container-1'), 'Instagram publish');
 
   // owner e-mail
