@@ -1,0 +1,21 @@
+name: Blog sources check
+
+# Opens every official USCIS / California Courts page the blog generator
+# cites and fails if one of them is gone. Started by hand. No deploy.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Open the sources
+        run: node scripts/check-blog-sources.js

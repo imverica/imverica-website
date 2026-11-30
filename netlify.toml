@@ -38,6 +38,19 @@ included_files = [
   "overlay-maps/normalized/**"
 ]
 
+# The blog function fills the built page shell (one per language).
+[functions."blog"]
+included_files = [
+  "netlify/functions/lib/**",
+  "netlify/functions/data/california-cities.json",
+  "astro-site/dist/blog-template/**"
+]
+
+# Blog: one new post a day (16:17 UTC ≈ 8–9 am Pacific). The cron only starts
+# blog-generate-background, which writes, checks, stores and shares the post.
+[functions."blog-cron"]
+schedule = "17 16 * * *"
+
 # Daily client nudges for stalled orders (waiting_for_documents / quote_sent).
 [functions."case-nudges"]
 schedule = "@daily"
@@ -167,6 +180,58 @@ included_files = [
 [[redirects]]
   from = "/api/address-verify"
   to = "/.netlify/functions/address-verify"
+  status = 200
+
+# Blog: posts live in Netlify Blobs and are served by the blog function
+# (no deploy per post). See netlify/functions/blog.js.
+[[redirects]]
+  from = "/api/blog"
+  to = "/.netlify/functions/blog"
+  status = 200
+
+[[redirects]]
+  from = "/blog-sitemap.xml"
+  to = "/.netlify/functions/blog"
+  status = 200
+
+[[redirects]]
+  from = "/blog"
+  to = "/.netlify/functions/blog"
+  status = 200
+
+[[redirects]]
+  from = "/blog/*"
+  to = "/.netlify/functions/blog"
+  status = 200
+
+[[redirects]]
+  from = "/ru/blog"
+  to = "/.netlify/functions/blog"
+  status = 200
+
+[[redirects]]
+  from = "/ru/blog/*"
+  to = "/.netlify/functions/blog"
+  status = 200
+
+[[redirects]]
+  from = "/ua/blog"
+  to = "/.netlify/functions/blog"
+  status = 200
+
+[[redirects]]
+  from = "/ua/blog/*"
+  to = "/.netlify/functions/blog"
+  status = 200
+
+[[redirects]]
+  from = "/mx/blog"
+  to = "/.netlify/functions/blog"
+  status = 200
+
+[[redirects]]
+  from = "/mx/blog/*"
+  to = "/.netlify/functions/blog"
   status = 200
 
 [[redirects]]

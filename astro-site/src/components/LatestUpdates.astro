@@ -18,6 +18,11 @@ const {
       <p class="news-note">
         Headlines are republished for convenience only. Imverica does not summarize or interpret these announcements and does not provide legal advice.
       </p>
+      <div class="news-blog" data-news-blog hidden>
+        <div class="svc-kicker">From the Imverica blog</div>
+        <div class="news-list" data-news-blog-list></div>
+        <a class="news-blog-all" href="/blog/">All blog posts →</a>
+      </div>
     </div>
 
     <div class="news-panel" data-news-panel>
@@ -91,5 +96,41 @@ const {
     }
   }
 
-  loadNews();
+  // Latest posts from the Imverica blog (/api/blog), under the copy column.
+  // Hidden while there are none.
+  async function loadBlog() {
+    const box = document.querySelector<HTMLElement>('[data-news-blog]');
+    const blogList = document.querySelector<HTMLElement>('[data-news-blog-list]');
+    if (!box || !blogList) return false;
+    try {
+      const response = await fetch('/api/blog?lang=en&limit=3', { headers: { Accept: 'application/json' } });
+      if (!response.ok) return false;
+      const data = await response.json();
+      const posts = (Array.isArray(data.posts) ? data.posts : [])
+        .filter((p: { title?: string; url?: string }) => text(p.title) && /^\/blog\//.test(text(p.url)));
+      if (!posts.length) return false;
+      blogList.replaceChildren(...posts.map((p: { title: string; url: string; publishedAt?: string; city?: string }) => {
+        const link = renderItem({ source: text(p.city) || 'Blog', title: text(p.title), url: text(p.url), date: text(p.publishedAt).slice(0, 10) });
+        link.removeAttribute('target');
+        link.removeAttribute('rel');
+        return link;
+      }));
+      box.hidden = false;
+      const section = box.closest<HTMLElement>('.news-section');
+      if (section) section.hidden = false;
+      // News feed failed but posts exist: show the posts without the empty panel.
+      if (panel && panel.dataset.loaded !== 'true') panel.hidden = true;
+      return true;
+    } catch (_error) {
+      return false;
+    }
+  }
+
+  loadNews().then(loadBlog);
 </script>
+<style>
+  .news-blog { margin-top: 28px; }
+  .news-blog .news-list { margin-top: 10px; }
+  .news-blog-all { display: inline-block; margin-top: 12px; font-weight: 600; text-decoration: none; }
+  .news-blog-all:hover { text-decoration: underline; }
+</style>

@@ -7,6 +7,9 @@ interface Props {
 const { lang = 'en' } = Astro.props;
 const f = FOOTER[lang];
 const year = new Date().getFullYear();
+// The blog is served by a function in every language (not a built page).
+const blogHref = `${{ en: '', ru: '/ru', uk: '/ua', es: '/mx' }[lang]}/blog/`;
+const blogLabel = { en: 'Blog', ru: 'Блог', uk: 'Блог', es: 'Blog' }[lang];
 // Disclaimer lines: legal status, registration and bond numbers, then the
 // not-a-law-firm notice (split on `||` in FOOTER.disclaimer).
 const disclaimerLines = f.disclaimer.replace('{year}', String(year)).split('||').map((s) => s.trim());
@@ -16,7 +19,7 @@ const disclaimerLines = f.disclaimer.replace('{year}', String(year)).split('||')
     <a class="site-brand-name" href={localizedPathSafe(lang, '/')}>Imverica Legal Solutions</a>
     <div class="site-footer-info">
       {f.brandLine}<br />
-      <a href="tel:+19163993992">+1 (916) 399-3992</a> · <a href="mailto:info@imverica.com">info@imverica.com</a> · imverica.com
+      <a href="tel:+19163993992">+1 (916) 399-3992</a> · <a href="mailto:info@imverica.com">info@imverica.com</a> · imverica.com · <a href={blogHref}>{blogLabel}</a>
     </div>
   </div>
 

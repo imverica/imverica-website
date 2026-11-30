@@ -1,0 +1,54 @@
+---
+/**
+ * Page shell for the blog. Built once per language with the site header,
+ * footer, wizard and chat; netlify/functions/blog.js fills the placeholders
+ * with a post (or the post list) from storage, so a new post needs no deploy.
+ * The shell itself is noindex; the function swaps in index,follow for real
+ * pages. Placeholders: __BLOG_TITLE__, __BLOG_DESC__, __BLOG_BODY__,
+ * https://imverica.com/blog-path-placeholder/. JSON-LD is added before </head>.
+ */
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import type { Locale } from '~/data/i18n';
+
+export function getStaticPaths() {
+  return (['en', 'ru', 'uk', 'es'] as Locale[]).map((lang) => ({ params: { lang }, props: { lang } }));
+}
+const { lang } = Astro.props as { lang: Locale };
+---
+<BaseLayout
+  title="__BLOG_TITLE__ | Imverica"
+  description="__BLOG_DESC__"
+  canonical="https://imverica.com/blog-path-placeholder/"
+  noindex={true}
+  lang={lang}
+>
+  <section class="blog-wrap">
+    <div class="blog-inner">__BLOG_BODY__</div>
+  </section>
+  <style is:global>
+    .blog-wrap { padding: 56px 2rem 72px; background: #fffaf2; }
+    .blog-inner { max-width: 760px; margin: 0 auto; color: #1c2733; font-size: 17px; line-height: 1.7; }
+    .blog-kicker { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #8a6a3a; margin-bottom: 10px; }
+    .blog-inner h1 { font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: clamp(30px, 4.4vw, 44px); line-height: 1.15; margin: 0 0 14px; color: #143254; }
+    .blog-inner h2 { font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 26px; margin: 34px 0 10px; color: #143254; }
+    .blog-inner h3 { font-size: 19px; margin: 24px 0 8px; color: #143254; }
+    .blog-inner a { color: #143254; text-underline-offset: 3px; }
+    .blog-meta { color: #5d6b78; font-size: 14px; margin-bottom: 28px; }
+    .blog-lead { font-size: 19px; color: #33414e; }
+    .blog-inner ul, .blog-inner ol { padding-left: 1.3em; }
+    .blog-inner li { margin: 4px 0; }
+    .blog-notice { margin-top: 36px; padding-top: 18px; border-top: 1px solid #e6dccb; color: #5d6b78; font-size: 14px; }
+    .blog-cta { margin: 32px 0 0; padding: 22px 24px; border: 1px solid #e6dccb; border-radius: 14px; background: #fff; }
+    .blog-cta p { margin: 0 0 12px; }
+    .blog-cta a.blog-btn { display: inline-block; padding: 11px 20px; border-radius: 999px; background: #143254; color: #fff; text-decoration: none; font-weight: 600; }
+    .blog-list { list-style: none; padding: 0; margin: 24px 0 0; }
+    .blog-list li { padding: 18px 0; border-bottom: 1px solid #e6dccb; margin: 0; }
+    .blog-list a { font-family: Newsreader, Georgia, serif; font-size: 23px; text-decoration: none; }
+    .blog-list a:hover { text-decoration: underline; }
+    .blog-list p { margin: 6px 0 0; color: #4a5865; font-size: 15px; }
+    .blog-list .blog-meta { margin: 4px 0 0; font-size: 13px; }
+    .blog-pages { display: flex; gap: 16px; margin-top: 26px; }
+    .blog-related { margin-top: 30px; }
+    @media (max-width: 560px) { .blog-wrap { padding: 36px 1rem 56px; } .blog-inner { font-size: 16px; } }
+  </style>
+</BaseLayout>
