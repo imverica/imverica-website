@@ -4,6 +4,11 @@ name: Blog sources check
 # cites and fails if one of them is gone. Started by hand. No deploy.
 on:
   workflow_dispatch:
+    inputs:
+      find:
+        description: "Optional: comma-separated words to look up in the California Courts self-help sitemap"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -18,4 +23,8 @@ jobs:
         with:
           node-version: 22
       - name: Open the sources
+        if: ${{ inputs.find == '' }}
         run: node scripts/check-blog-sources.js
+      - name: Look up self-help pages
+        if: ${{ inputs.find != '' }}
+        run: node scripts/check-blog-sources.js --find "${{ inputs.find }}"
