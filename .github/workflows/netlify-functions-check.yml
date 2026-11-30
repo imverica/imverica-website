@@ -1,0 +1,32 @@
+name: Netlify functions check
+
+# Reads the live Netlify deploy through the API and prints its functions
+# and their schedules (to confirm scheduled functions were registered).
+# Read-only. Started by hand. No deploy.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read the published deploy
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          site=$(curl -s -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID")
+          deploy=$(echo "$site" | jq -r '.published_deploy.id')
+          echo "site name: $(echo "$site" | jq -r '.name')  published deploy: $deploy"
+          d=$(curl -s -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" "https://api.netlify.com/api/v1/deploys/$deploy")
+          echo "created: $(echo "$d" | jq -r '.created_at')  title: $(echo "$d" | jq -r '.title')"
+          echo "--- function_schedules"
+          echo "$d" | jq -c '.function_schedules'
+          echo "--- functions"
+          echo "$d" | jq -r '[.available_functions[]?.n] | join(" ")'
+          echo "--- deploy keys"
+          echo "$d" | jq -r 'keys | join(" ")'
