@@ -5,6 +5,7 @@
  */
 const { checkSig } = require('./lib/blog-admin');
 const { generateNext } = require('./lib/blog-generator');
+const { connect } = require('./lib/blog-store');
 
 exports.handler = async (event) => {
   const headers = event.headers || {};
@@ -12,6 +13,7 @@ exports.handler = async (event) => {
     console.warn('blog-generate: refused (bad key)');
     return { statusCode: 403 };
   }
+  connect(event);
   try {
     const result = await generateNext();
     console.log('blog-generate:', JSON.stringify(result).slice(0, 800));

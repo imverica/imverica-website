@@ -19,10 +19,12 @@ delete process.env.BLOG_AUTOPUBLISH;
 
 // ---- in-memory Netlify Blobs
 const memory = new Map();
+const connected = [];
 const blobsPath = require.resolve('@netlify/blobs');
 require.cache[blobsPath] = {
   id: blobsPath, filename: blobsPath, loaded: true,
   exports: {
+    connectLambda: (event) => { connected.push(event); },
     getStore: () => ({
       async get(k, o) { const v = memory.get(k); if (v == null) return null; return o && o.type === 'json' ? JSON.parse(v) : v; },
       async set(k, v) { memory.set(k, v); },
@@ -160,6 +162,7 @@ const BAD = GOOD.replace('the form establishes a family relationship.', 'you sho
   // ---- pages
   const get = (p, q = {}, method = 'GET', body) => blog.handler({ path: p, rawUrl: 'https://imverica.com' + p, httpMethod: method, queryStringParameters: q, headers: {}, body });
   const post = await get('/blog/i-130-documents-los-angeles/');
+  assert.ok(connected.length > 0, 'blog function hands its Blobs context to the package (connectLambda)');
   assert.strictEqual(post.statusCode, 200);
   assert.ok(!/__BLOG_|blog-path-placeholder/.test(post.body), 'placeholders filled');
   assert.match(post.body, /<title>I-130 family petition paperwork in Los Angeles: what families gather \| Imverica<\/title>/);
@@ -231,6 +234,9 @@ const BAD = GOOD.replace('the form establishes a family relationship.', 'you sho
   const n = calls.claude.length;
   assert.strictEqual((await bg.handler({ headers: {} })).statusCode, 403);
   assert.strictEqual(calls.claude.length, n, 'no API call without the key');
+  const c0 = connected.length;
+  await bg.handler({ headers: { 'x-blog-key': adminSig('generate', 'all', 'cron') }, blobs: 'ctx' });
+  assert.ok(connected.slice(c0).some((e) => e && e.blobs === 'ctx'), 'background function connects Blobs before writing');
 
   // ---- routes
   const { parseRoute } = blog._test;

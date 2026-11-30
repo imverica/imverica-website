@@ -12,7 +12,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { listPosts, getPost, setStatus, LANGS, PREFIX, postUrl } = require('./lib/blog-store');
+const { connect, listPosts, getPost, setStatus, LANGS, PREFIX, postUrl } = require('./lib/blog-store');
 const { esc } = require('./lib/blog-markdown');
 const { COPY, DATE_LOCALE } = require('./lib/blog-copy');
 const { adminSig, checkSig } = require('./lib/blog-admin');
@@ -210,6 +210,7 @@ async function api(event) {
 }
 
 exports.handler = async (event) => {
+  connect(event);
   try {
     const route = parseRoute(event);
     if (route.kind === 'sitemap') return await sitemap();

@@ -142,9 +142,17 @@ async function nextPlan(s) {
 
 /** Generates, stores, shares and reports one post. */
 async function generateNext({ now = new Date() } = {}) {
-  if (!process.env.ANTHROPIC_API_KEY) return { ok: false, reason: 'ANTHROPIC_API_KEY is not set' };
+  // Problems that stop the run before a post is written still reach the
+  // owner, so a silent day without a post never goes unnoticed.
+  if (!process.env.ANTHROPIC_API_KEY) {
+    await notifyOwners({ subject: 'Blog: no post today (Claude API key missing)', text: 'ANTHROPIC_API_KEY is not set for Netlify functions, so the blog could not write today\'s post.' });
+    return { ok: false, reason: 'ANTHROPIC_API_KEY is not set' };
+  }
   const s = store();
-  if (!s) return { ok: false, reason: 'blog storage unavailable' };
+  if (!s) {
+    await notifyOwners({ subject: 'Blog: no post today (storage unavailable)', text: 'The blog could not open its storage (Netlify Blobs), so nothing was written today. Nothing was published or charged.' });
+    return { ok: false, reason: 'blog storage unavailable' };
+  }
   const { plan, state } = await nextPlan(s);
   if (!plan) return { ok: false, reason: 'no unused topic/city combination found' };
   await s.setJSON('state', { n: plan.n + 1, lastRun: now.toISOString() });

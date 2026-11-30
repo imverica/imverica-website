@@ -8,6 +8,18 @@ const STORE = 'imverica-blog';
 const LANGS = ['en', 'ru', 'uk', 'es'];
 const PREFIX = { en: '', ru: '/ru', uk: '/ua', es: '/mx' };
 
+/**
+ * Netlify needs each function invocation to hand its Blobs context to the
+ * package (connectLambda) before getStore works; without it getStore throws
+ * MissingBlobsEnvironmentError. Call once at the start of every handler.
+ */
+function connect(event) {
+  try {
+    const blobs = require('@netlify/blobs');
+    if (event && typeof blobs.connectLambda === 'function') blobs.connectLambda(event);
+  } catch { /* tests or local runs without a Blobs context */ }
+}
+
 function store() {
   try { return require('@netlify/blobs').getStore(STORE); } catch { return null; }
 }
@@ -65,4 +77,4 @@ async function setStatus(lang, slug, status) {
 
 async function slugExists(lang, slug) { return Boolean(await getPost(lang, slug)); }
 
-module.exports = { LANGS, PREFIX, listPosts, getPost, savePost, setStatus, slugExists, postUrl, summary, store };
+module.exports = { connect, LANGS, PREFIX, listPosts, getPost, savePost, setStatus, slugExists, postUrl, summary, store };
