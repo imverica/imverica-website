@@ -1,0 +1,29 @@
+name: Netlify env check
+
+# Lists which environment variables the blog needs are readable through the
+# Netlify API with the deploy token. Prints names and "readable / hidden"
+# only, never values. Read-only. Started by hand. No deploy.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read variable metadata
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          H="Authorization: Bearer $NETLIFY_AUTH_TOKEN"
+          acct=$(curl -s -H "$H" "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID" | jq -r '.account_id')
+          curl -s -H "$H" "https://api.netlify.com/api/v1/accounts/$acct/env?site_id=$NETLIFY_SITE_ID" > env.json
+          for k in ANTHROPIC_API_KEY RESEND_API_KEY OTP_FROM_EMAIL META_PAGE_ID META_PAGE_ACCESS_TOKEN META_IG_USER_ID BLOG_AUTOPUBLISH BLOG_GENERATE; do
+            jq -r --arg k "$k" '.[] | select(.key==$k) | "\(.key): secret=\(.is_secret) scopes=\(.scopes|join(",")) values=\([.values[] | "\(.context)=\(if (.value // "") == "" then "hidden/empty" else "readable" end)"] | join(" "))"' env.json
+          done
+          echo "total variables: $(jq length env.json)"
+          rm -f env.json
