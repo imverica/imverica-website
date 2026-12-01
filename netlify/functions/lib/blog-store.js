@@ -75,6 +75,14 @@ async function setStatus(lang, slug, status) {
   return savePost(post);
 }
 
+/** Records a diagnostic note (no secrets) for scripts/blog-storage-check.js. */
+async function note(key, data) {
+  try {
+    const s = store();
+    if (s) await s.setJSON(key, { at: new Date().toISOString(), ...data });
+  } catch (err) { console.error('blog note failed:', err && err.message); }
+}
+
 async function slugExists(lang, slug) { return Boolean(await getPost(lang, slug)); }
 
-module.exports = { connect, LANGS, PREFIX, listPosts, getPost, savePost, setStatus, slugExists, postUrl, summary, store };
+module.exports = { connect, note, LANGS, PREFIX, listPosts, getPost, savePost, setStatus, slugExists, postUrl, summary, store };

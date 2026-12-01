@@ -237,6 +237,24 @@ const BAD = GOOD.replace('the form establishes a family relationship.', 'you sho
   const c0 = connected.length;
   await bg.handler({ headers: { 'x-blog-key': adminSig('generate', 'all', 'cron') }, blobs: 'ctx' });
   assert.ok(connected.slice(c0).some((e) => e && e.blobs === 'ctx'), 'background function connects Blobs before writing');
+  assert.ok(memory.has('bg-refused') && memory.has('bg-last'), 'background runs leave diagnostic notes');
+  assert.ok(!/sk-|qa-not-a-real-key/.test(memory.get('bg-last') + memory.get('bg-refused')), 'notes carry no secrets');
+
+  // cron: starts the generator on the Netlify address and notes the answer
+  const cron = require(F('blog-cron'));
+  const realFetch = global.fetch;
+  let cronCall = null;
+  global.fetch = async (url, init) => { if (String(url).includes('blog-generate-background')) { cronCall = { url, init }; return { ok: true, status: 202 }; } return realFetch(url, init); };
+  await cron.handler({ blobs: 'ctx' });
+  assert.strictEqual(cronCall.url, 'https://tourmaline-sunshine-788c33.netlify.app/.netlify/functions/blog-generate-background');
+  assert.strictEqual(cronCall.init.headers['x-blog-key'], adminSig('generate', 'all', 'cron'));
+  assert.strictEqual(JSON.parse(memory.get('cron-last')).status, 202);
+  const mails = calls.resend.length;
+  global.fetch = async (url, init) => { if (String(url).includes('blog-generate-background')) throw new Error('connect refused'); return realFetch(url, init); };
+  await cron.handler({ blobs: 'ctx' });
+  assert.strictEqual(calls.resend.length, mails + 1, 'owner is e-mailed when the generator cannot be started');
+  assert.match(calls.resend.at(-1).subject, /not started/);
+  global.fetch = realFetch;
 
   // ---- routes
   const { parseRoute } = blog._test;

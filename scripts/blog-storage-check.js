@@ -7,7 +7,7 @@ const { getStore } = require('@netlify/blobs');
   const s = getStore({ name: 'imverica-blog', siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_AUTH_TOKEN });
   const { blobs } = await s.list();
   console.log('keys:', blobs.map((b) => b.key).join(', ') || '(none)');
-  for (const k of ['state', 'last-run']) console.log(k + ':', JSON.stringify(await s.get(k, { type: 'json' })));
+  for (const k of ['state', 'cron-last', 'bg-last', 'bg-refused']) console.log(k + ':', JSON.stringify(await s.get(k, { type: 'json' })));
   // Sanity check: stores other functions are known to write.
   for (const name of ['imverica-signups', 'imverica-analytics', 'imverica-otps', 'imverica-intakes']) {
     try {
