@@ -1,0 +1,26 @@
+name: Live screenshots
+
+# Takes screenshots of the live homepage news/blog section and the blog page
+# and uploads them as a run artifact. Read-only. Started by hand. No deploy.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node scripts/live-screenshot.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots/
+          retention-days: 3
