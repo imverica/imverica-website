@@ -26,4 +26,12 @@ jobs:
             jq -r --arg k "$k" '.[] | select(.key==$k) | "\(.key): secret=\(.is_secret) scopes=\(.scopes|join(",")) values=\([.values[] | "\(.context)=\(if (.value // "") == "" then "hidden/empty" else "readable" end)"] | join(" "))"' env.json
           done
           echo "total variables: $(jq length env.json)"
+          # Whether the production value looks like a real key (prefix + length only).
+          for pair in "ANTHROPIC_API_KEY:sk-ant-" "RESEND_API_KEY:re_" "META_PAGE_ACCESS_TOKEN:EAA"; do
+            k=${pair%%:*}; pre=${pair#*:}
+            v=$(jq -r --arg k "$k" '.[] | select(.key==$k) | [.values[] | select(.context=="production" or .context=="all")][0].value // ""' env.json)
+            case "$v" in "$pre"*) looks=yes;; *) looks=no;; esac
+            echo "$k production value: length=${#v} real-looking=$looks"
+            unset v
+          done
           rm -f env.json
