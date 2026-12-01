@@ -33,4 +33,9 @@ const { getStore } = require('@netlify/blobs');
   const index = (await s.get('index', { type: 'json' })) || [];
   console.log('index:', index.length, 'posts');
   for (const p of index.slice(0, 10)) console.log(' ', p.status, p.lang, p.url, '|', p.title);
+  // Social sharing results of the newest post (error messages only, no tokens).
+  if (index[0]) {
+    const post = await s.get(`post/${index[0].lang}/${index[0].slug}`, { type: 'json' });
+    console.log('social:', JSON.stringify(post && post.social));
+  }
 })().catch((err) => { console.error('storage check failed:', err.message); process.exit(1); });
