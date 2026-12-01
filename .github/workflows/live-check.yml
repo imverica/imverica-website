@@ -32,7 +32,9 @@ jobs:
           echo "--- /blog/"
           curl -s https://${{ inputs.host }}/blog/ | grep -oE '<title>[^<]*</title>|<meta name="robots"[^>]*>|<link rel="canonical"[^>]*>' 
           echo "--- /api/blog"
-          curl -s "https://${{ inputs.host }}/api/blog?lang=en"; echo
+          # cache-busting parameter: the JSON is CDN-cached for 10 minutes
+          curl -s "https://${{ inputs.host }}/api/blog?lang=en&limit=5&nocache=$(date +%s)"; echo
+          for l in ru uk es; do curl -s "https://${{ inputs.host }}/api/blog?lang=$l&nocache=$(date +%s)"; echo; done
           echo "--- robots"
           curl -s https://${{ inputs.host }}/robots.txt | grep -iE 'sitemap|blog'
           echo "--- background function without key (expect 202 accepted, then refused inside)"
