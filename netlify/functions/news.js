@@ -7,6 +7,7 @@
  *   - Federal Register API — EOIR (immigration courts)
  *   - Federal Register API — Presidential documents (immigration only)
  *   - California Governor RSS — life-easing legislation only (CA Law lane)
+ * No media (Google News) headlines: official sources only.
  *
  * Editorial policy (per owner): show policy, forms, fees, caps, statistics,
  * EOIR court actions, immigration proclamations, and consumer-relevant new
@@ -41,10 +42,9 @@ const SOURCES = [
     kind: 'fedreg',
     url: `${FED}?conditions%5Btype%5D%5B%5D=PRESDOCU&conditions%5Bterm%5D=immigration&order=newest&per_page=8&fields%5B%5D=title&fields%5B%5D=publication_date&fields%5B%5D=html_url`
   },
-  { tag: 'CA Law', kind: 'rss', url: CA_GOV_RSS },
-  // Broad media coverage — only immigration/USCIS/EOIR and California-law topics.
-  { tag: 'News', kind: 'gnews', url: gnews('(USCIS OR EOIR OR immigration OR visa OR asylum OR "green card" OR naturalization OR "work permit") when:21d') },
-  { tag: 'News', kind: 'gnews', url: gnews('("California law" OR "Newsom signs" OR "California legislation" OR "California Courts" OR "California Senate Bill" OR "California Assembly Bill") when:30d') }
+  { tag: 'CA Law', kind: 'rss', url: CA_GOV_RSS }
+  // Google News media headlines were removed (owner, Dec 2026): they brought
+  // crime stories and opinion pieces onto the homepage. Official sources only.
 ];
 
 const ROUTINE_NOTICE = new RegExp(
@@ -80,7 +80,10 @@ const BLOCKED_NEWS = new RegExp(
     'sentenc', 'prison', 'convict', 'guilty', 'plea', 'indict', 'felon',
     'arrest', 'raid', 'smuggl', 'weapon', 'shoot', 'violen', 'murder',
     'manhunt', 'fugitive', 'crackdown', 'prosecut', 'charged', 'revoke',
-    'mastermind', 'criminal', 'riot', 'protest', 'clash', 'unrest'
+    'mastermind', 'criminal', 'riot', 'protest', 'clash', 'unrest',
+    // accidents, deaths and police stories
+    '\\bkill', 'crash', 'drunk', '\\bdui\\b', 'death(?! certificate)', '\\bdead\\b', '\\bdies\\b',
+    'detective', 'sheriff', 'police', 'illegal alien', 'criminal alien'
   ].join('|'),
   'i'
 );
@@ -161,9 +164,9 @@ const MEDIA_NOISE = new RegExp(
 );
 
 const DISCLAIMER =
-  'Official announcements from USCIS, immigration courts (EOIR), and California, plus ' +
-  'headlines from major news outlets — linked verbatim to each source. Imverica Legal ' +
-  'Solutions is not a law firm and does not provide legal advice. Always verify with the source.';
+  'Official announcements from USCIS, immigration courts (EOIR), and California — linked ' +
+  'verbatim to each source. Imverica Legal Solutions is not a law firm and does not provide ' +
+  'legal advice. Always verify with the source.';
 
 function decodeEntities(value) {
   return String(value || '')
