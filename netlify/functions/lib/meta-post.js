@@ -21,15 +21,39 @@ async function graphPost(path, params) {
   return data;
 }
 
+async function graphGet(path, params) {
+  const res = await fetch(`${GRAPH()}/${path}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(15000) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.error) throw new Error((data.error && data.error.message) || `HTTP ${res.status}`);
+  return data;
+}
+
+/**
+ * Page posts need a Page access token. If META_PAGE_ACCESS_TOKEN holds the
+ * admin's user token instead (Instagram accepts either), ask Graph for the
+ * Page's own token. Also reports which kind of token was stored.
+ */
+async function pageToken(page, token) {
+  let kind = 'unknown';
+  try { kind = (await graphGet('me', { fields: 'id', access_token: token })).id === page ? 'page' : 'user'; } catch { /* keep unknown */ }
+  if (kind === 'page') return { token, kind };
+  try {
+    const data = await graphGet(page, { fields: 'access_token', access_token: token });
+    if (data.access_token) return { token: data.access_token, kind };
+  } catch { /* fall back to the stored token */ }
+  return { token, kind };
+}
+
 async function shareToFacebook({ message, link }) {
   const page = process.env.META_PAGE_ID;
-  const token = process.env.META_PAGE_ACCESS_TOKEN;
-  if (!page || !token) return { ok: false, skipped: true };
+  const stored = process.env.META_PAGE_ACCESS_TOKEN;
+  if (!page || !stored) return { ok: false, skipped: true };
+  const { token, kind } = await pageToken(page, stored);
   try {
     const data = await graphPost(`${page}/feed`, { message, link, access_token: token });
-    return { ok: true, id: data.id };
+    return { ok: true, id: data.id, tokenKind: kind };
   } catch (err) {
-    return { ok: false, error: String(err.message || err).slice(0, 200) };
+    return { ok: false, error: String(err.message || err).slice(0, 200), tokenKind: kind };
   }
 }
 

@@ -45,6 +45,13 @@ global.fetch = async (url, init = {}) => {
     return { ok: true, status: 200, json: async () => ({ content: [{ type: 'text', text }], stop_reason: 'end_turn' }) };
   }
   if (url.startsWith('https://api.resend.com/')) { calls.resend.push(JSON.parse(init.body)); return { ok: true, status: 200 }; }
+  if (url.startsWith('https://graph.facebook.com/') && (!init.method || init.method === 'GET')) {
+    // Stored token is a user token: /me is the user, the Page hands out its own token.
+    calls.graph.push({ url, params: Object.fromEntries(new URL(url).searchParams) });
+    if (/\/me\?/.test(url)) return { ok: true, status: 200, json: async () => ({ id: 'user-1' }) };
+    if (/\/111\?/.test(url)) return { ok: true, status: 200, json: async () => ({ access_token: 'page-token-from-graph', id: '111' }) };
+    return { ok: true, status: 200, json: async () => ({}) };
+  }
   if (url.startsWith('https://graph.facebook.com/')) {
     const params = Object.fromEntries(new URLSearchParams(init.body));
     calls.graph.push({ url, params });
@@ -148,6 +155,7 @@ const BAD = GOOD.replace('the form establishes a family relationship.', 'you sho
   // social
   const fb = calls.graph.find((c) => c.url.endsWith('/111/feed'));
   assert.ok(fb && fb.params.link === r.url && fb.params.message.includes(r.url), 'Facebook link post');
+  assert.strictEqual(fb.params.access_token, 'page-token-from-graph', 'a stored user token is exchanged for the Page token before posting');
   const igMedia = calls.graph.find((c) => c.url.endsWith('/222/media'));
   assert.ok(igMedia && igMedia.params.image_url === 'https://tourmaline-sunshine-788c33.netlify.app/og/og-en.jpg' && /link in bio/.test(igMedia.params.caption), 'Instagram image + caption');
   assert.ok(calls.graph.some((c) => c.url.endsWith('/222/media_publish') && c.params.creation_id === 'container-1'), 'Instagram publish');
