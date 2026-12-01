@@ -240,6 +240,19 @@ const BAD = GOOD.replace('the form establishes a family relationship.', 'you sho
   assert.ok(memory.has('bg-refused') && memory.has('bg-last'), 'background runs leave diagnostic notes');
   assert.ok(!/sk-|qa-not-a-real-key/.test(memory.get('bg-last') + memory.get('bg-refused')), 'notes carry no secrets');
 
+  // one-time ticket: accepted once, refused after use, refused when unknown
+  const store = require(F('lib/blog-store'));
+  const t1 = await store.issueRunTicket();
+  assert.strictEqual(await store.useRunTicket('f'.repeat(48), { tries: 1 }), false, 'unknown ticket refused');
+  assert.strictEqual(await store.useRunTicket(t1, { tries: 1 }), true, 'issued ticket accepted');
+  assert.strictEqual(await store.useRunTicket(t1, { tries: 1 }), false, 'ticket works once');
+  const t2 = await store.issueRunTicket();
+  const before2 = calls.claude.length;
+  claudeReplies = [GOOD];
+  await bg.handler({ headers: { 'x-blog-ticket': t2 }, blobs: 'ctx' });
+  assert.ok(calls.claude.length > before2, 'background accepts a call with a valid ticket');
+  assert.match(memory.get('bg-last'), /"by":"ticket"/);
+
   // cron: starts the generator on the Netlify address and notes the answer
   const cron = require(F('blog-cron'));
   const realFetch = global.fetch;
@@ -248,6 +261,7 @@ const BAD = GOOD.replace('the form establishes a family relationship.', 'you sho
   await cron.handler({ blobs: 'ctx' });
   assert.strictEqual(cronCall.url, 'https://tourmaline-sunshine-788c33.netlify.app/.netlify/functions/blog-generate-background');
   assert.strictEqual(cronCall.init.headers['x-blog-key'], adminSig('generate', 'all', 'cron'));
+  assert.match(cronCall.init.headers['x-blog-ticket'], /^[0-9a-f]{48}$/, 'cron sends a one-time ticket too');
   assert.strictEqual(JSON.parse(memory.get('cron-last')).status, 202);
   const mails = calls.resend.length;
   global.fetch = async (url, init) => { if (String(url).includes('blog-generate-background')) throw new Error('connect refused'); return realFetch(url, init); };

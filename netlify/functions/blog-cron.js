@@ -8,7 +8,7 @@
  */
 const { adminSig } = require('./lib/blog-admin');
 const { siteOrigin } = require('./lib/site-origin');
-const { connect, note } = require('./lib/blog-store');
+const { connect, note, issueRunTicket, store } = require('./lib/blog-store');
 const { notifyOwners } = require('./lib/owner-notify');
 
 exports.handler = async (event) => {
@@ -21,14 +21,16 @@ exports.handler = async (event) => {
   const key = adminSig('generate', 'all', 'cron');
   let status = 0;
   let error = '';
+  let ticket = '';
+  try { const s = store(); if (s) ticket = await issueRunTicket(s); } catch (err) { error = `ticket: ${err.message}`; }
   try {
-    const res = await fetch(url, { method: 'POST', headers: { 'x-blog-key': key }, signal: AbortSignal.timeout(10000) });
+    const res = await fetch(url, { method: 'POST', headers: { 'x-blog-key': key, 'x-blog-ticket': ticket }, signal: AbortSignal.timeout(10000) });
     status = res.status;
   } catch (err) {
-    error = String((err && err.message) || err).slice(0, 300);
+    error = `${error} ${String((err && err.message) || err)}`.trim().slice(0, 300);
   }
   console.log('blog-cron: generator', url, status, error);
-  await note('cron-last', { url, status, error, hasKey: Boolean(key) });
+  await note('cron-last', { url, status, error, hasKey: Boolean(key), hasTicket: Boolean(ticket) });
   if (status !== 202) {
     await notifyOwners({
       subject: 'Blog: today\'s post was not started',

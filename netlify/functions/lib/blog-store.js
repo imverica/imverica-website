@@ -83,6 +83,33 @@ async function note(key, data) {
   } catch (err) { console.error('blog note failed:', err && err.message); }
 }
 
+/**
+ * One-time run tickets. Whoever can write to this store (the blog cron, or
+ * the "Blog: write a post now" GitHub workflow with the Netlify token) leaves
+ * a random ticket; the generator accepts a call that carries it, once, within
+ * 15 minutes. Blobs reads are eventually consistent, so the check retries.
+ */
+async function issueRunTicket(s = store()) {
+  const ticket = require('crypto').randomBytes(24).toString('hex');
+  await s.setJSON('run-ticket', { ticket, at: Date.now() });
+  return ticket;
+}
+
+async function useRunTicket(ticket, { tries = 18, waitMs = 5000 } = {}) {
+  const s = store();
+  if (!s || typeof ticket !== 'string' || !/^[0-9a-f]{48}$/.test(ticket)) return false;
+  for (let i = 0; i < tries; i++) {
+    const t = await s.get('run-ticket', { type: 'json' }).catch(() => null);
+    if (t && t.ticket === ticket) {
+      if (Date.now() - Number(t.at) > 15 * 60 * 1000) return false;
+      await s.setJSON('run-ticket', { ticket: '', at: 0, usedAt: Date.now() });
+      return true;
+    }
+    if (i < tries - 1) await new Promise((r) => setTimeout(r, waitMs));
+  }
+  return false;
+}
+
 async function slugExists(lang, slug) { return Boolean(await getPost(lang, slug)); }
 
-module.exports = { connect, note, LANGS, PREFIX, listPosts, getPost, savePost, setStatus, slugExists, postUrl, summary, store };
+module.exports = { connect, note, issueRunTicket, useRunTicket, LANGS, PREFIX, listPosts, getPost, savePost, setStatus, slugExists, postUrl, summary, store };
