@@ -1,0 +1,36 @@
+name: "Blog: remove a post"
+
+# Removes one post from the live blog (Netlify Blobs). Started by hand.
+# No deploy. Facebook/Instagram copies are removed by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      lang:
+        description: "Language: en, ru, uk or es"
+        required: true
+        type: string
+      slug:
+        description: "Post slug, e.g. divorce-response-galt"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Remove the post
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          POST_LANG: ${{ inputs.lang }}
+          POST_SLUG: ${{ inputs.slug }}
+        run: node scripts/blog-remove-post.js "$POST_LANG" "$POST_SLUG"

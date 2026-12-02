@@ -1,0 +1,22 @@
+// Removes one blog post from the live blog (Netlify Blobs store
+// "imverica-blog"): deletes the post record and its entry in the index, so
+// the page, the lists, the homepage block and the sitemap no longer show it.
+// Prints the post's Facebook/Instagram ids (those posts are removed by hand).
+// Usage: node scripts/blog-remove-post.js <lang> <slug>
+// Needs NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID.
+const { getStore } = require('@netlify/blobs');
+
+(async () => {
+  const [lang, slug] = process.argv.slice(2);
+  if (!/^(en|ru|uk|es)$/.test(lang || '') || !/^[a-z0-9-]{3,120}$/.test(slug || '')) throw new Error('usage: <lang> <slug>');
+  const s = getStore({ name: 'imverica-blog', siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_AUTH_TOKEN });
+  const key = `post/${lang}/${slug}`;
+  const post = await s.get(key, { type: 'json' });
+  console.log('post found:', Boolean(post), post ? post.title : '');
+  if (post && post.social) console.log('social ids:', JSON.stringify({ facebook: post.social.facebook && post.social.facebook.id, instagram: post.social.instagram && post.social.instagram.id }));
+  const index = (await s.get('index', { type: 'json' })) || [];
+  const left = index.filter((p) => !(p.lang === lang && p.slug === slug));
+  await s.setJSON('index', left);
+  await s.delete(key);
+  console.log(`removed; index ${index.length} -> ${left.length}`);
+})().catch((err) => { console.error('remove failed:', err.message); process.exit(1); });
