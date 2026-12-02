@@ -100,8 +100,7 @@ const BAD = GOOD.replace('the form establishes a family relationship.', 'you sho
   const lda = plans.filter((p) => p.track === 'lda');
   const imm = plans.filter((p) => p.track === 'immigration');
   assert.ok(Math.abs(lda.length - 200) <= 1, 'one LDA post in three');
-  const SAC_COUNTY = ['Sacramento', 'Elk Grove', 'Citrus Heights', 'Folsom', 'Rancho Cordova', 'Galt'];
-  assert.ok(lda.every((p) => SAC_COUNTY.includes(p.city.name.en)), 'LDA posts only for Sacramento County cities');
+  assert.ok(lda.every((p) => p.city.name.en === 'Sacramento'), 'court-form posts only for Sacramento (no small towns)');
   assert.strictEqual(new Set(imm.map((p) => p.city.slug)).size, CITIES.length, 'immigration posts reach every city');
   assert.strictEqual(new Set(imm.map((p) => p.topic.id)).size, IMMIGRATION_TOPICS.length, 'every immigration topic is used');
   assert.strictEqual(new Set(lda.map((p) => p.topic.id)).size, LDA_TOPICS.length, 'every LDA topic is used');

@@ -6,8 +6,7 @@
  * in data/california-cities.json.
  *
  * LDA track: California court forms. The Legal Document Assistant
- * registration is in Sacramento County, so these posts name only Sacramento
- * County cities.
+ * registration is in Sacramento County, so these posts name only Sacramento.
  *
  * Each topic gives the official sources the post must cite and the site page
  * it may link to. Posts describe what a form is and what is usually
@@ -55,14 +54,10 @@ const LDA_TOPICS = [
   { id: 'wage-garnishment', form: 'WG-001', page: '/wg-001-wage-garnishment', angle: 'how a creditor collects a California court judgment through wage garnishment (WG-001 application, writ of execution), and the claim of exemption the courts describe for the debtor', sources: ['https://selfhelp.courts.ca.gov/civil-lawsuit/judgment/collect/wage-garnishment'] }
 ];
 
-// Sacramento County cities for the LDA track (registration county).
+// California court topics (LDA track): only Sacramento, the owner's city and
+// LDA registration county. No small towns (owner, Dec 2026).
 const LDA_CITIES = [
-  { slug: 'sacramento', name: { en: 'Sacramento', ru: 'Сакраменто', uk: 'Сакраменто', es: 'Sacramento' } },
-  { slug: 'elk-grove', name: { en: 'Elk Grove', ru: 'Элк-Гроув', uk: 'Елк-Гров', es: 'Elk Grove' } },
-  { slug: '', name: { en: 'Citrus Heights', ru: 'Ситрус-Хайтс', uk: 'Ситрус-Гайтс', es: 'Citrus Heights' } },
-  { slug: '', name: { en: 'Folsom', ru: 'Фолсом', uk: 'Фолсом', es: 'Folsom' } },
-  { slug: '', name: { en: 'Rancho Cordova', ru: 'Ранчо-Кордова', uk: 'Ранчо-Кордова', es: 'Rancho Cordova' } },
-  { slug: '', name: { en: 'Galt', ru: 'Голт', uk: 'Голт', es: 'Galt' } }
+  { slug: 'sacramento', name: { en: 'Sacramento', ru: 'Сакраменто', uk: 'Сакраменто', es: 'Sacramento' } }
 ];
 
 const IMMIGRATION_CITIES = CITIES.map((c) => ({ slug: c.slug, name: c.name, county: c.county }));
