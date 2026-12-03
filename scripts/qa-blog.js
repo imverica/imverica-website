@@ -15,6 +15,7 @@ process.env.RESEND_API_KEY = 'qa-not-a-real-key';
 process.env.META_PAGE_ID = '111';
 process.env.META_PAGE_ACCESS_TOKEN = 'qa-token';
 process.env.META_IG_USER_ID = '222';
+process.env.BLOG_SOCIAL = 'on'; // sharing is opt-in; tested here, default checked below
 delete process.env.BLOG_AUTOPUBLISH;
 
 // ---- in-memory Netlify Blobs
@@ -93,6 +94,8 @@ ${words(200)} See the [family petition page](https://imverica.com/i-130-family-p
 
 Imverica prepares the documents you choose, at your direction, remotely. For legal advice, talk to a licensed attorney.`;
 const BAD = GOOD.replace('the form establishes a family relationship.', 'you should file the I-130 right away, and the fee is $675.');
+
+const state0 = () => { try { return JSON.parse(memory.get('state')).n; } catch { return 0; } };
 
 (async () => {
   // ---- rotation
@@ -276,6 +279,15 @@ const BAD = GOOD.replace('the form establishes a family relationship.', 'you sho
   assert.strictEqual(calls.resend.length, mails + 1, 'owner is e-mailed when the generator cannot be started');
   assert.match(calls.resend.at(-1).subject, /not started/);
   global.fetch = realFetch;
+
+  // ---- social sharing is off unless BLOG_SOCIAL=on
+  delete process.env.BLOG_SOCIAL;
+  const g0 = calls.graph.length;
+  claudeReplies = [GOOD.replace(/Los Angeles/g, planFor(state0()).city.name[planFor(state0()).lang])];
+  const quiet = await gen.generateNext({ now: new Date('2026-12-05T20:00:00Z') });
+  assert.strictEqual(calls.graph.length, g0, 'no Facebook/Instagram calls without BLOG_SOCIAL=on');
+  if (quiet.ok) assert.strictEqual(quiet.social, null);
+  process.env.BLOG_SOCIAL = 'on';
 
   // ---- routes
   const { parseRoute } = blog._test;

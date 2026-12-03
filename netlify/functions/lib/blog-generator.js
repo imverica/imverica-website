@@ -8,6 +8,8 @@
  *   ANTHROPIC_API_KEY      required
  *   BLOG_AUTOPUBLISH       "false" keeps new posts as drafts until the owner
  *                          publishes them from the e-mail (default: publish)
+ *   BLOG_SOCIAL            "on" also shares each published post to Facebook
+ *                          and Instagram (default: off, website only)
  */
 const { planFor } = require('./blog-topics');
 const { checkPost, cleanLinks } = require('./blog-guard');
@@ -176,8 +178,11 @@ async function generateNext({ now = new Date() } = {}) {
   await savePost(post);
   const url = `${SITE}${postUrl(post.lang, post.slug)}`;
 
+  // Facebook / Instagram sharing is OFF unless BLOG_SOCIAL=on (owner,
+  // Dec 2026: posts stay on the website only).
+  const shareSocial = String(process.env.BLOG_SOCIAL || '').toLowerCase() === 'on';
   let social = null;
-  if (publish) {
+  if (publish && shareSocial) {
     social = await shareEverywhere({
       message: `${post.social}\n\n${url}`,
       link: url,
