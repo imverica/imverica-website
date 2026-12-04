@@ -42,8 +42,16 @@ global.fetch = async (url, init = {}) => {
   if (url.startsWith('https://api.anthropic.com/')) {
     const body = JSON.parse(init.body);
     calls.claude.push(body);
-    const text = claudeReplies.shift();
-    return { ok: true, status: 200, json: async () => ({ content: [{ type: 'text', text }], stop_reason: 'end_turn' }) };
+    const reply = claudeReplies.shift();
+    // A reply is the answer text plus the pages "found" by web search.
+    const text = reply && typeof reply === 'object' ? reply.text : reply;
+    const urls = reply && typeof reply === 'object' ? reply.urls : [];
+    const content = [
+      { type: 'server_tool_use', id: 'srv_1', name: 'web_search', input: { query: 'immigration story' } },
+      { type: 'web_search_tool_result', tool_use_id: 'srv_1', content: (urls || []).map((u) => ({ type: 'web_search_result', url: u, title: 'Source' })) },
+      { type: 'text', text }
+    ];
+    return { ok: true, status: 200, json: async () => ({ content, stop_reason: 'end_turn' }) };
   }
   if (url.startsWith('https://api.resend.com/')) { calls.resend.push(JSON.parse(init.body)); return { ok: true, status: 200 }; }
   if (url.startsWith('https://graph.facebook.com/') && (!init.method || init.method === 'GET')) {
@@ -75,14 +83,14 @@ const CITIES = require(F('data/california-cities.json'));
 
 // A post the guard accepts (Los Angeles, English) — and one it must reject.
 const words = (n) => Array.from({ length: n }, (_, i) => ['families', 'usually', 'gather', 'certificates', 'copies', 'and', 'translations', 'before', 'filing'][i % 9]).join(' ');
-const GOOD = `TITLE: I-130 family petition paperwork in Los Angeles: what families gather
+const GOOD_TEXT = `TITLE: How families reunite: the I-130 family petition story
 DESCRIPTION: How the I-130 family petition works for families in Los Angeles, California, and which civil documents petitioners usually collect.
 SOCIAL: Families in Los Angeles often ask what goes into an I-130 family petition. Our new guide walks through the documents petitioners usually gather. #LosAngeles #I130 #USCIS #California
 ---
 Residents of Los Angeles, California can prepare the I-130 family petition without leaving home. ${words(120)}
 
 ## What the I-130 is
-According to [USCIS](https://www.uscis.gov/i-130), the form establishes a family relationship. ${words(150)}
+According to [USCIS](https://www.uscis.gov/i-130) and [AP News](https://apnews.com/article/family-reunion), the form establishes a family relationship. ${words(150)}
 
 ## Documents families in Los Angeles usually gather
 - Birth certificates
@@ -93,7 +101,12 @@ According to [USCIS](https://www.uscis.gov/i-130), the form establishes a family
 ${words(200)} See the [family petition page](https://imverica.com/i-130-family-petition) and [prices](https://imverica.com/pricing).
 
 Imverica prepares the documents you choose, at your direction, remotely. For legal advice, talk to a licensed attorney.`;
-const BAD = GOOD.replace('the form establishes a family relationship.', 'you should file the I-130 right away, and the fee is $675.');
+const story = (text, urls) => ({ text, urls });
+const URLS_A = ['https://www.uscis.gov/i-130', 'https://apnews.com/article/family-reunion'];
+const URLS_B = ['https://www.uscis.gov/family', 'https://www.nbcnews.com/news/reunited'];
+const GOOD = story(GOOD_TEXT, URLS_A);
+const BAD = story(GOOD_TEXT.replace('the form establishes a family relationship.', 'you should file the I-130 right away, and the fee is $675.'), URLS_A);
+const SLUG = 'how-families-reunite-the-i-130-family-petition-story';
 
 const state0 = () => { try { return JSON.parse(memory.get('state')).n; } catch { return 0; } };
 
@@ -124,12 +137,12 @@ const state0 = () => { try { return JSON.parse(memory.get('state')).n; } catch {
   }
 
   // ---- guard
-  const ok = gen.parseReply(GOOD);
+  const ok = gen.parseReply(GOOD.text);
   ok.markdown = cleanLinks(ok.markdown, ['/i-130-family-petition', '/pricing']);
   assert.ok(!ok.markdown.includes('made-up-page') && !ok.markdown.includes('example.com'), 'invented and outside links are stripped');
   assert.ok(ok.markdown.includes('(https://imverica.com/pricing)') && ok.markdown.includes('(https://www.uscis.gov/i-130)'), 'allowed links stay');
-  assert.deepStrictEqual(checkPost(ok, { cityName: 'Los Angeles' }), [], 'good post passes');
-  const bad = gen.parseReply(BAD);
+  assert.deepStrictEqual(checkPost(ok, { cityName: '' }), [], 'good post passes');
+  const bad = gen.parseReply(BAD.text);
   const probs = checkPost(bad, { cityName: 'Los Angeles' });
   assert.ok(probs.some((p) => /advice/.test(p)) && probs.some((p) => /dollar/.test(p)), 'advice and dollar amounts are caught');
   const sample = (md) => checkPost({ title: 'Los Angeles', description: 'x'.repeat(80), markdown: `## H\n[u](https://www.uscis.gov/x) Los Angeles Los Angeles ${md} ${words(500)}`, social: '' }, { cityName: 'Los Angeles' });
@@ -138,6 +151,20 @@ const state0 = () => { try { return JSON.parse(memory.get('state')).n; } catch {
   }
   assert.strictEqual(sample('USCIS describes whether applicants qualify on its page.').length, 0, 'neutral wording passes');
   assert.strictEqual(gen.cityStem('Пасадена', 'ru'), 'Пасаден');
+
+  // ---- story checks: only links the search returned, two sources, no off-limits topics
+  const st = require(F('lib/blog-stories'));
+  const found = st.foundUrls([{ type: 'web_search_tool_result', content: [{ url: 'https://apnews.com/a/' }, { url: 'https://www.uscis.gov/b' }] }, { type: 'text', text: 'x', citations: [{ url: 'https://pbs.org/c#x' }] }]);
+  assert.deepStrictEqual([...found].sort(), ['https://apnews.com/a', 'https://pbs.org/c', 'https://www.uscis.gov/b']);
+  assert.strictEqual(st.keepFoundLinks('[a](https://apnews.com/a) [b](https://made.up/x)', found), '[a](https://apnews.com/a) b', 'invented links are stripped');
+  const sp = (title, md) => st.checkStory({ title, description: 'd'.repeat(130), social: 's', markdown: `## H\n${md} ${words(500)}` });
+  assert.ok(sp('A centenarian becomes a citizen', '[a](https://apnews.com/a)').some((p) => /two links/.test(p)), 'one source is not enough');
+  assert.strictEqual(sp('A centenarian becomes a citizen', '[a](https://apnews.com/a) [b](https://www.uscis.gov/b)').length, 0, 'two found sources pass');
+  for (const t of ['Man arrested at border', 'ICE raid in Texas', 'Trump signs order', 'Judge blocks policy', 'Депортация семьи']) {
+    assert.ok(sp(t, '[a](https://apnews.com/a) [b](https://www.uscis.gov/b)').some((p) => /off limits/.test(p)), `off-limits topic rejected: ${t}`);
+  }
+  assert.deepStrictEqual(st.storyPlan(0).lang, 'en');
+  assert.strictEqual(new Set(Array.from({ length: 16 }, (_, n) => st.storyPlan(n).lang)).size, 4, 'all four languages rotate');
 
   // ---- markdown is safe
   const h = markdownToHtml('## Hi <b>x</b>\n[a](javascript:alert(1)) [b](https://www.uscis.gov/i-130) <img src=x onerror=1>');
@@ -150,9 +177,10 @@ const state0 = () => { try { return JSON.parse(memory.get('state')).n; } catch {
   assert.strictEqual(calls.claude.length, 2, 'one rewrite after failed checks');
   assert.match(calls.claude[1].messages.at(-1).content, /Fix these problems/);
   assert.strictEqual(calls.claude[0].model, 'claude-opus-5-5');
-  assert.match(calls.claude[0].messages[0].content, /City: Los Angeles/);
+  assert.match(calls.claude[0].messages[0].content, /Find: /);
+  assert.deepStrictEqual(calls.claude[0].tools.map((t) => t.type), ['web_search_20260209', 'web_fetch_20260209'], 'the story is found with web search');
   assert.strictEqual(r.status, 'published');
-  assert.strictEqual(r.url, 'https://imverica.com/blog/i-130-documents-los-angeles/');
+  assert.strictEqual(r.url, `https://imverica.com/blog/${SLUG}/`);
 
   // social
   const fb = calls.graph.find((c) => c.url.endsWith('/111/feed'));
@@ -166,44 +194,45 @@ const state0 = () => { try { return JSON.parse(memory.get('state')).n; } catch {
   const mail = calls.resend.at(-1);
   assert.deepStrictEqual([...mail.to].sort(), ['imverica@gmail.com', 'info@imverica.com']);
   assert.match(mail.subject, /new post published/);
-  assert.match(mail.text, /Hide it from the site: https:\/\/imverica\.com\/api\/blog\?action=unpublish&lang=en&slug=i-130-documents-los-angeles&sig=/);
+  assert.ok(mail.text.includes(`Hide it from the site: https://imverica.com/api/blog?action=unpublish&lang=en&slug=${SLUG}&sig=`));
   assert.match(mail.text, /Facebook: posted \(fb-post-1\)/);
 
   // ---- pages
   const get = (p, q = {}, method = 'GET', body) => blog.handler({ path: p, rawUrl: 'https://imverica.com' + p, httpMethod: method, queryStringParameters: q, headers: {}, body });
-  const post = await get('/blog/i-130-documents-los-angeles/');
+  const post = await get(`/blog/${SLUG}/`);
   assert.ok(connected.length > 0, 'blog function hands its Blobs context to the package (connectLambda)');
   assert.strictEqual(post.statusCode, 200);
   assert.ok(!/__BLOG_|blog-path-placeholder/.test(post.body), 'placeholders filled');
-  assert.match(post.body, /<title>I-130 family petition paperwork in Los Angeles: what families gather \| Imverica<\/title>/);
-  assert.match(post.body, /<link rel="canonical" href="https:\/\/imverica\.com\/blog\/i-130-documents-los-angeles\/">/);
+  assert.ok(post.body.includes('<title>How families reunite: the I-130 family petition story | Imverica</title>'));
+  assert.ok(post.body.includes(`<link rel="canonical" href="https://imverica.com/blog/${SLUG}/">`));
   assert.match(post.body, /content="index,follow/);
   assert.match(post.body, /"@type":"BlogPosting"/);
-  assert.match(post.body, /href="\/immigration-documents\/los-angeles\/"/);
+  assert.ok(post.body.includes('href="https://apnews.com/article/family-reunion"'), 'found sources are linked');
+  assert.ok(!post.body.includes('example.com'), 'links the search did not return are stripped');
   assert.match(post.body, /not a law firm/);
   assert.ok(!/<script>alert/.test(post.body), 'no script from the post');
   assert.match(post.body, /id="intake|openIntakeModal/, 'site wizard is on the page');
 
   const list = await get('/blog/');
   assert.strictEqual(list.statusCode, 200);
-  assert.match(list.body, /href="\/blog\/i-130-documents-los-angeles\/"/);
+  assert.ok(list.body.includes(`href="/blog/${SLUG}/"`));
   const ruList = await get('/ru/blog');
   assert.match(ruList.body, /<html lang="ru/);
   assert.match(ruList.body, /content="noindex,follow"/, 'empty language list is noindex');
   assert.strictEqual((await get('/blog/no-such-post/')).statusCode, 404);
   assert.strictEqual((await get('/blog/page/9/')).statusCode, 404);
 
-  const json = JSON.parse((await get('/api/blog', { lang: 'en', city: 'los-angeles', limit: '5' })).body);
+  const json = JSON.parse((await get('/api/blog', { lang: 'en', limit: '5' })).body);
   assert.strictEqual(json.posts.length, 1);
   assert.deepStrictEqual(Object.keys(json.posts[0]).sort(), ['city', 'description', 'publishedAt', 'title', 'url']);
   assert.strictEqual(JSON.parse((await get('/api/blog', { lang: 'en', city: 'fresno' })).body).posts.length, 0);
 
   const sm = await get('/blog-sitemap.xml');
-  assert.match(sm.body, /<loc>https:\/\/imverica\.com\/blog\/i-130-documents-los-angeles\/<\/loc>/);
+  assert.ok(sm.body.includes(`<loc>https://imverica.com/blog/${SLUG}/</loc>`));
   assert.match(sm.body, /<loc>https:\/\/imverica\.com\/mx\/blog\/<\/loc>/);
 
   // ---- owner links
-  const slug = 'i-130-documents-los-angeles';
+  const slug = SLUG;
   const sig = adminSig('unpublish', 'en', slug);
   assert.strictEqual((await get('/api/blog', { action: 'unpublish', lang: 'en', slug, sig: 'x'.repeat(32) })).statusCode, 403, 'bad signature refused');
   const confirm = await get('/api/blog', { action: 'unpublish', lang: 'en', slug, sig });
@@ -217,12 +246,12 @@ const state0 = () => { try { return JSON.parse(memory.get('state')).n; } catch {
   // ---- drafts and failures
   process.env.BLOG_AUTOPUBLISH = 'false';
   const before = calls.graph.length;
-  const p1 = planFor(1);
-  assert.strictEqual(p1.lang, 'ru');
-  const ruGood = GOOD.replace(/Los Angeles/g, p1.city.name.ru);
-  claudeReplies = [ruGood];
+  const used = story(GOOD_TEXT.replace('How families reunite', 'Reunited after twenty years'), URLS_A);
+  const fresh = story(GOOD_TEXT.replace('How families reunite', 'Reunited after twenty years').replace(/apnews\.com\/article\/family-reunion/g, 'www.nbcnews.com/news/reunited').replace('uscis.gov/i-130)', 'uscis.gov/family)'), URLS_B);
+  claudeReplies = [used, fresh];
   const d = await gen.generateNext({ now: new Date('2026-12-02T16:17:00Z') });
-  assert.strictEqual(d.status, 'draft');
+  assert.strictEqual(d.status, 'draft', JSON.stringify(d));
+  assert.match(calls.claude.at(-1).messages.at(-1).content, /already published/, 'a story whose sources were used before is sent back');
   assert.strictEqual(calls.graph.length, before, 'drafts are not shared');
   assert.match(calls.resend.at(-1).text, /Publish it: .*action=publish/);
   delete process.env.BLOG_AUTOPUBLISH;
@@ -232,7 +261,7 @@ const state0 = () => { try { return JSON.parse(memory.get('state')).n; } catch {
   assert.strictEqual(f.ok, false);
   assert.match(calls.resend.at(-1).subject, /not published/);
   assert.strictEqual(JSON.parse(memory.get('state')).n, 3, 'rotation moves on after a failure');
-  assert.ok(!memory.has(`post/${planFor(2).lang}/${planFor(2).topic.id}`), 'failed post is not stored');
+  assert.strictEqual(JSON.parse(memory.get('index')).length, 2, 'failed post is not stored');
 
   claudeReplies = [];
   const e = await gen.generateNext({ now: new Date('2026-12-04T16:17:00Z') });
@@ -283,11 +312,19 @@ const state0 = () => { try { return JSON.parse(memory.get('state')).n; } catch {
   // ---- social sharing is off unless BLOG_SOCIAL=on
   delete process.env.BLOG_SOCIAL;
   const g0 = calls.graph.length;
-  claudeReplies = [GOOD.replace(/Los Angeles/g, planFor(state0()).city.name[planFor(state0()).lang])];
+  claudeReplies = [story(GOOD_TEXT.replace('How families reunite', 'A quiet story').replace(/apnews\.com\/article\/family-reunion/g, 'www.pbs.org/newshour/quiet').replace('uscis.gov/i-130)', 'uscis.gov/quiet)'), ['https://www.uscis.gov/quiet', 'https://www.pbs.org/newshour/quiet'])];
   const quiet = await gen.generateNext({ now: new Date('2026-12-05T20:00:00Z') });
   assert.strictEqual(calls.graph.length, g0, 'no Facebook/Instagram calls without BLOG_SOCIAL=on');
   if (quiet.ok) assert.strictEqual(quiet.social, null);
   process.env.BLOG_SOCIAL = 'on';
+
+  // ---- pause: a "paused" record stops the run before any Claude call
+  memory.set('paused', JSON.stringify({ at: 'now' }));
+  const c0p = calls.claude.length;
+  const pz = await gen.generateNext({ now: new Date('2026-12-06T16:17:00Z') });
+  assert.strictEqual(pz.reason, 'paused');
+  assert.strictEqual(calls.claude.length, c0p, 'no Claude call while paused');
+  memory.delete('paused');
 
   // ---- routes
   const { parseRoute } = blog._test;

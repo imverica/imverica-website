@@ -1,8 +1,10 @@
 /**
- * Writes the next blog post in the rotation (lib/blog-topics.js) with the
- * Claude API, checks it (lib/blog-guard.js), stores it, shares it to
- * Facebook and Instagram when published, and e-mails both owner inboxes
- * with a link to hide it (or to publish it, when auto-publish is off).
+ * Writes the next blog post: a real immigration story or fact from across
+ * the U.S. (lib/blog-stories.js), found by Claude with web search, checked
+ * (lib/blog-guard.js + checkStory), stored, and e-mailed to both owner
+ * inboxes with a link to hide it (or to publish it, when auto-publish is off).
+ * The older form-guide rotation (lib/blog-topics.js, writePost) is kept for
+ * reference but no longer runs. A "paused" record in the store stops runs.
  *
  * Env:
  *   ANTHROPIC_API_KEY      required
@@ -20,6 +22,7 @@ const { notifyOwners } = require('./owner-notify');
 const { shareEverywhere } = require('./meta-post');
 const CITIES = require('../data/california-cities.json');
 const { siteOrigin } = require('./site-origin');
+const stories = require('./blog-stories');
 
 const SITE = 'https://imverica.com';
 const CITY_PAGES = new Set(CITIES.map((c) => c.slug));
@@ -132,6 +135,85 @@ async function writePost(plan) {
   };
 }
 
+const SEARCH_TOOLS = [
+  { type: 'web_search_20260209', name: 'web_search', max_uses: 6 },
+  { type: 'web_fetch_20260209', name: 'web_fetch', max_uses: 4 }
+];
+
+/**
+ * One Claude answer with web search. Resumes pause_turn (the server-side
+ * tool loop hit its step limit) a few times. Returns the full content of
+ * the final assistant turn, its text, and every URL the tools returned.
+ */
+async function callClaudeWithSearch(messages) {
+  let lastErr;
+  for (const model of ['claude-opus-5-5', 'claude-sonnet-5-5']) {
+    try {
+      const convo = [...messages];
+      let content = [];
+      for (let step = 0; step < 4; step++) {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+          body: JSON.stringify({ model, max_tokens: 16000, thinking: { type: 'adaptive' }, output_config: { effort: 'medium' }, system: stories.SYSTEM, tools: SEARCH_TOOLS, messages: convo }),
+          signal: AbortSignal.timeout(7 * 60 * 1000)
+        });
+        if (!res.ok) throw new Error(`${model} HTTP ${res.status} ${(await res.text().catch(() => '')).slice(0, 200)}`);
+        const data = await res.json();
+        content = content.concat(data.content || []);
+        if (data.stop_reason === 'refusal') throw new Error(`${model} declined`);
+        if (data.stop_reason !== 'pause_turn') break;
+        convo.push({ role: 'assistant', content: data.content || [] });
+      }
+      const text = content.filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
+      if (!text) throw new Error(`${model} empty reply`);
+      return { content, text, found: stories.foundUrls(content), model };
+    } catch (err) { lastErr = err; console.error('blog-generator:', err.message); }
+  }
+  throw lastErr || new Error('no model answered');
+}
+
+/** Finds, writes and checks one story; returns { post } or { problems }. */
+async function writeStory(plan, history, today) {
+  const usedUrls = new Set(history.flatMap((h) => h.urls || []));
+  const messages = [{ role: 'user', content: stories.userPrompt(plan, history.slice(0, 25), today) }];
+  let problems = [];
+  let parsed = null;
+  let model = '';
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const reply = await callClaudeWithSearch(messages);
+    model = reply.model;
+    parsed = parseReply(reply.text);
+    if (!parsed) problems = ['the answer is not in the required TITLE / DESCRIPTION / SOCIAL / --- format'];
+    else {
+      parsed.markdown = stories.keepFoundLinks(parsed.markdown, reply.found);
+      problems = stories.checkStory(parsed, { usedUrls });
+    }
+    if (!problems.length) break;
+    messages.push({ role: 'assistant', content: reply.content });
+    messages.push({ role: 'user', content: `Please rewrite the whole answer in the same format. Fix these problems:\n- ${problems.join('\n- ')}` });
+  }
+  if (problems.length) return { problems };
+  return {
+    post: {
+      ...parsed,
+      html: markdownToHtml(parsed.markdown),
+      lang: plan.lang, track: 'story', topic: plan.angle.id, form: '',
+      city: '', citySlug: '',
+      sources: stories.sourceLinks(parsed.markdown),
+      model
+    }
+  };
+}
+
+async function storySlug(lang, title, now) {
+  const base = slugify(title).split('-').slice(0, 9).join('-').slice(0, 80) || `story-${now.toISOString().slice(0, 10)}`;
+  for (const slug of [base, `${base}-${now.toISOString().slice(0, 10)}`, `${base}-${now.getTime()}`]) {
+    if (slug.length >= 3 && !(await slugExists(lang, slug))) return slug;
+  }
+  return `story-${now.getTime()}`;
+}
+
 async function nextPlan(s) {
   const state = (await s.get('state', { type: 'json' }).catch(() => null)) || { n: 0 };
   for (let n = state.n; n < state.n + 40; n++) {
@@ -155,23 +237,26 @@ async function generateNext({ now = new Date() } = {}) {
     await notifyOwners({ subject: 'Blog: no post today (storage unavailable)', text: 'The blog could not open its storage (Netlify Blobs), so nothing was written today. Nothing was published or charged.' });
     return { ok: false, reason: 'blog storage unavailable' };
   }
-  const { plan, state } = await nextPlan(s);
-  if (!plan) return { ok: false, reason: 'no unused topic/city combination found' };
+  if (await s.get('paused', { type: 'json' }).catch(() => null)) return { ok: false, reason: 'paused' };
+  const state = (await s.get('state', { type: 'json' }).catch(() => null)) || { n: 0 };
+  const plan = stories.storyPlan(state.n);
   await s.setJSON('state', { n: plan.n + 1, lastRun: now.toISOString() });
+  const history = (await s.get('story-history', { type: 'json' }).catch(() => null)) || [];
+  const where = `${plan.lang} · story · ${plan.angle.id}`;
 
-  const where0 = `${plan.lang} · ${plan.track} · ${plan.topic.id} · ${plan.city.name.en}`;
   let written;
   try {
-    written = await writePost(plan);
+    written = await writeStory(plan, history, now.toISOString().slice(0, 10));
   } catch (err) {
-    await notifyOwners({ subject: `Blog: generator error (${plan.topic.form}, ${plan.city.name.en})`, text: `The Claude API did not answer, so nothing was published.\n\n${where0}\n${String(err.message || err).slice(0, 300)}\n\nThe next run moves on to the next topic.` });
-    return { ok: false, reason: 'model error', plan: where0 };
+    await notifyOwners({ subject: `Blog: generator error (${plan.angle.id})`, text: `The Claude API did not answer, so nothing was published.\n\n${where}\n${String(err.message || err).slice(0, 300)}\n\nThe next run tries the next topic.` });
+    return { ok: false, reason: 'model error', plan: where };
   }
-  const where = `${plan.lang} · ${plan.track} · ${plan.topic.id} · ${plan.city.name.en}`;
   if (!written.post) {
-    await notifyOwners({ subject: `Blog: post not published (${plan.topic.form}, ${plan.city.name.en})`, text: `The generator could not write a post that passes the checks.\n\n${where}\n\nProblems:\n- ${written.problems.join('\n- ')}\n\nNothing was published. The next run moves on to the next topic.` });
+    await notifyOwners({ subject: `Blog: post not published (${plan.angle.id})`, text: `The generator could not write a story that passes the checks.\n\n${where}\n\nProblems:\n- ${written.problems.join('\n- ')}\n\nNothing was published. The next run tries the next topic.` });
     return { ok: false, reason: 'checks failed', problems: written.problems, plan: where };
   }
+  plan.slug = await storySlug(plan.lang, written.post.title, now);
+  await s.setJSON('story-history', [{ title: written.post.title, urls: written.post.sources, at: now.toISOString() }, ...history].slice(0, 200));
 
   const publish = String(process.env.BLOG_AUTOPUBLISH || '').toLowerCase() !== 'false';
   const post = { ...written.post, slug: plan.slug, publishedAt: now.toISOString(), status: publish ? 'published' : 'draft' };
@@ -214,4 +299,4 @@ async function generateNext({ now = new Date() } = {}) {
   return { ok: true, url, status: post.status, social, plan: where };
 }
 
-module.exports = { generateNext, writePost, parseReply, planFor, localPage, EN_ONLY, cityStem, SYSTEM };
+module.exports = { generateNext, writePost, writeStory, parseReply, planFor, localPage, EN_ONLY, cityStem, SYSTEM };

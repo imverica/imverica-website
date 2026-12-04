@@ -70,7 +70,7 @@ function cleanLinks(markdown, allowedInternal) {
 function wordCount(s) { return (String(s).match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || []).length; }
 
 /** Problems with a post, as plain sentences for the model; [] when it passes. */
-function checkPost({ title, description, markdown, social }, { cityName }) {
+function checkPost({ title, description, markdown, social }, { cityName, requireOfficial = true } = {}) {
   const problems = [];
   const all = [title, description, markdown, social].join('\n');
   for (const re of ADVICE_PATTERNS) {
@@ -82,7 +82,7 @@ function checkPost({ title, description, markdown, social }, { cityName }) {
     if (m) problems.push(`${why} ("${m[0].trim()}")`);
   }
   const links = [...String(markdown).matchAll(LINK_RE)].map((m) => m[2]);
-  if (!links.some((u) => OFFICIAL.test(u))) problems.push('has no link to an official government source (use the sources provided)');
+  if (requireOfficial && !links.some((u) => OFFICIAL.test(u))) problems.push('has no link to an official government source (use the sources provided)');
   if (cityName && !title.includes(cityName)) problems.push(`the title does not name ${cityName}`);
   if (cityName && (markdown.split(cityName).length - 1) < 2) problems.push(`the text names ${cityName} fewer than two times`);
   const words = wordCount(markdown);

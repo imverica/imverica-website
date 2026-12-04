@@ -4,9 +4,9 @@
  */
 const COPY = {
   en: {
-    listTitle: 'Immigration & California document blog',
-    listDesc: 'Plain-language guides to USCIS and California court paperwork for Los Angeles, San Diego, San Francisco, San Jose, Sacramento, Redding and cities across California.',
-    listLead: 'Plain-language guides to USCIS and California court paperwork — what each form is for, what is usually gathered, and where the official instructions are. General information, not legal advice.',
+    listTitle: 'Immigration stories & facts',
+    listDesc: 'Real immigration stories and interesting facts from across the United States, with links to the original sources.',
+    listLead: 'Real stories of immigrants and interesting facts about immigration across the United States, each with links to the original sources. General information, not legal advice.',
     kicker: 'Imverica blog',
     published: 'Published',
     empty: 'The first posts are on their way.',
@@ -22,9 +22,9 @@ const COPY = {
     }
   },
   ru: {
-    listTitle: 'Блог об иммиграционных и судебных документах',
-    listDesc: 'Понятные статьи о документах USCIS и калифорнийских судов для Лос-Анджелеса, Сан-Диего, Сан-Франциско, Сан-Хосе, Сакраменто, Реддинга и других городов Калифорнии.',
-    listLead: 'Понятные статьи о документах USCIS и калифорнийских судов: для чего нужна форма, что обычно собирают и где официальные инструкции. Общая информация, не юридическая консультация.',
+    listTitle: 'Истории и факты об иммиграции',
+    listDesc: 'Реальные истории иммигрантов и интересные факты об иммиграции по всей Америке — со ссылками на первоисточники.',
+    listLead: 'Реальные истории иммигрантов и интересные факты об иммиграции по всей Америке, каждая — со ссылками на первоисточники. Общая информация, не юридическая консультация.',
     kicker: 'Блог Imverica',
     published: 'Опубликовано',
     empty: 'Первые статьи скоро появятся.',
@@ -40,9 +40,9 @@ const COPY = {
     }
   },
   uk: {
-    listTitle: 'Блог про імміграційні та судові документи',
-    listDesc: 'Зрозумілі статті про документи USCIS і каліфорнійських судів для Лос-Анджелеса, Сан-Дієго, Сан-Франциско, Сан-Хосе, Сакраменто, Реддінга та інших міст Каліфорнії.',
-    listLead: 'Зрозумілі статті про документи USCIS і каліфорнійських судів: для чого потрібна форма, що зазвичай збирають і де офіційні інструкції. Загальна інформація, не юридична консультація.',
+    listTitle: 'Історії та факти про імміграцію',
+    listDesc: 'Реальні історії іммігрантів і цікаві факти про імміграцію по всій Америці — з посиланнями на першоджерела.',
+    listLead: 'Реальні історії іммігрантів і цікаві факти про імміграцію по всій Америці, кожна — з посиланнями на першоджерела. Загальна інформація, не юридична консультація.',
     kicker: 'Блог Imverica',
     published: 'Опубліковано',
     empty: 'Перші статті скоро з’являться.',
@@ -58,9 +58,9 @@ const COPY = {
     }
   },
   es: {
-    listTitle: 'Blog de documentos de inmigración y de las cortes de California',
-    listDesc: 'Guías claras sobre trámites de USCIS y de las cortes de California para Los Ángeles, San Diego, San Francisco, San José, Sacramento, Redding y otras ciudades de California.',
-    listLead: 'Guías claras sobre trámites de USCIS y de las cortes de California: para qué sirve cada formulario, qué se suele reunir y dónde están las instrucciones oficiales. Información general, no asesoría legal.',
+    listTitle: 'Historias y datos de inmigración',
+    listDesc: 'Historias reales de inmigrantes y datos interesantes sobre la inmigración en todo Estados Unidos, con enlaces a las fuentes originales.',
+    listLead: 'Historias reales de inmigrantes y datos interesantes sobre la inmigración en todo Estados Unidos, cada una con enlaces a las fuentes originales. Información general, no asesoría legal.',
     kicker: 'Blog de Imverica',
     published: 'Publicado',
     empty: 'Las primeras publicaciones llegarán pronto.',
