@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       lang:
-        description: "Language: en, ru, uk or es"
+        description: "Language: en, ru, uk, es — or all (removes every post)"
         required: true
         type: string
       slug:
-        description: "Post slug, e.g. divorce-response-galt"
+        description: "Post slug, e.g. divorce-response-galt (any value with all)"
         required: true
         type: string
 
