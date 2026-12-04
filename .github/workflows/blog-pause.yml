@@ -1,0 +1,45 @@
+name: "Blog: pause or resume"
+
+# Pauses the daily blog (no new posts, no Claude calls, no social posts) or
+# resumes it, without a Netlify deploy. Uses the rotation of the code that is
+# live on Netlify. Started by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "pause or resume"
+        required: true
+        default: pause
+        type: choice
+        options: [pause, resume]
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Rotation of the live deploy
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          title=$(curl -s -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID" | jq -r '.published_deploy.title')
+          sha=$(echo "$title" | grep -oE '[0-9a-f]{7}' | head -1)
+          echo "live deploy: $title (commit $sha)"
+          git show "$sha:netlify/functions/lib/blog-topics.js" > netlify/functions/lib/blog-topics-live.js
+      - name: Pause or resume
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          MODE: ${{ inputs.mode }}
+        run: node scripts/blog-pause.js "$MODE" netlify/functions/lib/blog-topics-live.js
