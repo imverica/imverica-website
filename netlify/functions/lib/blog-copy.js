@@ -4,9 +4,9 @@
  */
 const COPY = {
   en: {
-    listTitle: 'Immigration stories & facts',
-    listDesc: 'Real immigration stories and interesting facts from across the United States, with links to the original sources.',
-    listLead: 'Real stories of immigrants and interesting facts about immigration across the United States, each with links to the original sources. General information, not legal advice.',
+    listTitle: 'Immigration & California court stories',
+    listDesc: 'Real immigration stories from across the United States and unusual California court cases people won — with links to the original sources.',
+    listLead: 'Real stories of immigrants across the United States and unusual California court cases people won — tickets, small claims, consumer and tenant disputes — each with links to the original sources. General information, not legal advice.',
     kicker: 'Imverica blog',
     published: 'Published',
     empty: 'The first posts are on their way.',
@@ -22,9 +22,9 @@ const COPY = {
     }
   },
   ru: {
-    listTitle: 'Истории и факты об иммиграции',
-    listDesc: 'Реальные истории иммигрантов и интересные факты об иммиграции по всей Америке — со ссылками на первоисточники.',
-    listLead: 'Реальные истории иммигрантов и интересные факты об иммиграции по всей Америке, каждая — со ссылками на первоисточники. Общая информация, не юридическая консультация.',
+    listTitle: 'Истории об иммиграции и калифорнийских судах',
+    listDesc: 'Реальные истории иммигрантов по всей Америке и необычные выигранные дела в судах Калифорнии — со ссылками на первоисточники.',
+    listLead: 'Реальные истории иммигрантов по всей Америке и необычные дела, выигранные в судах Калифорнии: штрафы, мелкие иски, споры с компаниями и арендодателями. Каждая — со ссылками на первоисточники. Общая информация, не юридическая консультация.',
     kicker: 'Блог Imverica',
     published: 'Опубликовано',
     empty: 'Первые статьи скоро появятся.',
@@ -40,9 +40,9 @@ const COPY = {
     }
   },
   uk: {
-    listTitle: 'Історії та факти про імміграцію',
-    listDesc: 'Реальні історії іммігрантів і цікаві факти про імміграцію по всій Америці — з посиланнями на першоджерела.',
-    listLead: 'Реальні історії іммігрантів і цікаві факти про імміграцію по всій Америці, кожна — з посиланнями на першоджерела. Загальна інформація, не юридична консультація.',
+    listTitle: 'Історії про імміграцію та суди Каліфорнії',
+    listDesc: 'Реальні історії іммігрантів по всій Америці та незвичайні виграні справи в судах Каліфорнії — з посиланнями на першоджерела.',
+    listLead: 'Реальні історії іммігрантів по всій Америці та незвичайні справи, виграні в судах Каліфорнії: штрафи, дрібні позови, спори з компаніями й орендодавцями. Кожна — з посиланнями на першоджерела. Загальна інформація, не юридична консультація.',
     kicker: 'Блог Imverica',
     published: 'Опубліковано',
     empty: 'Перші статті скоро з’являться.',
@@ -58,9 +58,9 @@ const COPY = {
     }
   },
   es: {
-    listTitle: 'Historias y datos de inmigración',
-    listDesc: 'Historias reales de inmigrantes y datos interesantes sobre la inmigración en todo Estados Unidos, con enlaces a las fuentes originales.',
-    listLead: 'Historias reales de inmigrantes y datos interesantes sobre la inmigración en todo Estados Unidos, cada una con enlaces a las fuentes originales. Información general, no asesoría legal.',
+    listTitle: 'Historias de inmigración y de las cortes de California',
+    listDesc: 'Historias reales de inmigrantes en todo Estados Unidos y casos inusuales ganados en las cortes de California, con enlaces a las fuentes originales.',
+    listLead: 'Historias reales de inmigrantes en todo Estados Unidos y casos inusuales ganados en las cortes de California: multas, reclamos menores, disputas con empresas y caseros. Cada una con enlaces a las fuentes originales. Información general, no asesoría legal.',
     kicker: 'Blog de Imverica',
     published: 'Publicado',
     empty: 'Las primeras publicaciones llegarán pronto.',

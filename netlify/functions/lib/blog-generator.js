@@ -145,7 +145,7 @@ const SEARCH_TOOLS = [
  * tool loop hit its step limit) a few times. Returns the full content of
  * the final assistant turn, its text, and every URL the tools returned.
  */
-async function callClaudeWithSearch(messages) {
+async function callClaudeWithSearch(messages, system = stories.SYSTEM) {
   let lastErr;
   for (const model of ['claude-opus-5-5', 'claude-sonnet-5-5']) {
     try {
@@ -155,7 +155,7 @@ async function callClaudeWithSearch(messages) {
         const res = await fetch('https://api.anthropic.com/v1/messages', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-          body: JSON.stringify({ model, max_tokens: 16000, thinking: { type: 'adaptive' }, output_config: { effort: 'medium' }, system: stories.SYSTEM, tools: SEARCH_TOOLS, messages: convo }),
+          body: JSON.stringify({ model, max_tokens: 16000, thinking: { type: 'adaptive' }, output_config: { effort: 'medium' }, system, tools: SEARCH_TOOLS, messages: convo }),
           signal: AbortSignal.timeout(7 * 60 * 1000)
         });
         if (!res.ok) throw new Error(`${model} HTTP ${res.status} ${(await res.text().catch(() => '')).slice(0, 200)}`);
@@ -181,13 +181,13 @@ async function writeStory(plan, history, today) {
   let parsed = null;
   let model = '';
   for (let attempt = 0; attempt < 3; attempt++) {
-    const reply = await callClaudeWithSearch(messages);
+    const reply = await callClaudeWithSearch(messages, stories.systemFor(plan.track));
     model = reply.model;
     parsed = parseReply(reply.text);
     if (!parsed) problems = ['the answer is not in the required TITLE / DESCRIPTION / SOCIAL / --- format'];
     else {
       parsed.markdown = stories.keepFoundLinks(parsed.markdown, reply.found);
-      problems = stories.checkStory(parsed, { usedUrls });
+      problems = stories.checkStory(parsed, { usedUrls, track: plan.track });
     }
     if (!problems.length) break;
     messages.push({ role: 'assistant', content: reply.content });
@@ -198,7 +198,7 @@ async function writeStory(plan, history, today) {
     post: {
       ...parsed,
       html: markdownToHtml(parsed.markdown),
-      lang: plan.lang, track: 'story', topic: plan.angle.id, form: '',
+      lang: plan.lang, track: plan.track, topic: plan.angle.id, form: '',
       city: '', citySlug: '',
       sources: stories.sourceLinks(parsed.markdown),
       model
@@ -242,7 +242,7 @@ async function generateNext({ now = new Date() } = {}) {
   const plan = stories.storyPlan(state.n);
   await s.setJSON('state', { n: plan.n + 1, lastRun: now.toISOString() });
   const history = (await s.get('story-history', { type: 'json' }).catch(() => null)) || [];
-  const where = `${plan.lang} · story · ${plan.angle.id}`;
+  const where = `${plan.lang} · ${plan.track} · ${plan.angle.id}`;
 
   let written;
   try {

@@ -1,7 +1,9 @@
 /**
- * Blog posts as real immigration stories and facts from across the U.S.
- * (owner, Dec 2026: "real people's stories and genuinely interesting facts,
- * nationwide" instead of form guides for California cities).
+ * Blog posts as real stories (owner, Dec 2026), in two tracks:
+ *   story  immigration stories and facts from across the U.S.
+ *   lda    California court stories: tickets, small claims, tenants,
+ *          consumers and other unusual cases people won, odd rulings
+ * Four days of one track (one post per language), then four of the other.
  *
  * Claude finds the story itself with the web search / web fetch server
  * tools and retells it in its own words. Nothing may be invented: every
@@ -27,7 +29,20 @@ const ANGLES = [
   { id: 'veterans-service', ask: 'a recent story of immigrants serving in the U.S. military, as first responders, nurses or other public service' }
 ];
 
+// California court stories (Legal Document Assistant side of the business).
+const COURT_ANGLES = [
+  { id: 'ticket-won', ask: 'a recent story of someone in California who contested a traffic, parking or red-light camera ticket and won, especially for an unusual reason' },
+  { id: 'small-claims-win', ask: 'a recent story of a Californian who won in small claims court against a company, landlord or business, and how the case went' },
+  { id: 'odd-ruling', ask: 'a recent unusual, surprising or funny California court case or ruling that has been decided (not pending), reported by reputable outlets' },
+  { id: 'consumer-win', ask: 'a recent California consumer story where an ordinary person won against a big company in court or arbitration (for example lemon law, junk fees, deposits, refunds)' },
+  { id: 'tenant-win', ask: 'a recent California story of a tenant or homeowner who won a housing dispute in court (deposit, repairs, rent) — no violence' },
+  { id: 'court-history', ask: 'a famous or curious California court case from history that still affects everyday life, tied to a recent article or anniversary' },
+  { id: 'odd-law', ask: 'a strange or little-known California law or court rule and a real case where it mattered, from reputable sources' },
+  { id: 'self-help-win', ask: 'a recent story of a Californian who handled a court matter themselves (name change, small claims, fee waiver, record clearing) and succeeded, from a news outlet or the California Courts newsroom' }
+];
+
 // Titles about these never run, whatever the angle.
+const OFF_LIMITS_ALL = /\b(?:shoot|shooting|murder|kill|killed|dead|death|crash|cartel|smuggl|traffick|sentenc|prison|jail|trump|biden|harris|vance|democrat|republican|election|congress|senat|border wall|crackdown|rape|abuse|stabb|assault)\b|убий|убит|насили|asesin|muert|вбив|насильс/i;
 const OFF_LIMITS = /\b(?:arrest|arrested|deport|deported|deportation|ice raid|raid|detain|detention|shoot|shooting|murder|kill|killed|dead|death|crash|cartel|smuggl|traffick|sentenc|prison|jail|lawsuit|sues|sued|court|judge|trump|biden|harris|vance|democrat|republican|election|congress|senat|border wall|crackdown|fraud|scam)\b|арест|депорт|убий|суд|фрод|arresto|deport|asesin|muert|tribunal|арешт|вбив|депорт/i;
 
 const SYSTEM = `You write for the blog of Imverica Legal Solutions, a California company that prepares immigration documents at each client's direction. Its founder is a registered California immigration consultant (Bus. & Prof. Code §§22440-22448). Imverica is not a law firm and gives no legal advice.
@@ -48,9 +63,20 @@ SOCIAL: <2–3 sentences, then 3–5 hashtags; no links>
 ---
 <article in Markdown>`;
 
+const COURT_SYSTEM = SYSTEM
+  .replace('Its founder is a registered California immigration consultant (Bus. & Prof. Code §§22440-22448).', 'Its founder is a registered Legal Document Assistant in Sacramento County (LDA Reg. No. 2026-010, Bus. & Prof. Code §§6400-6415).')
+  .replace('Each post tells ONE real, verifiable story or striking fact about immigration to the United States, for immigrant families to read.', 'Each post tells ONE real, verifiable story from California courts — an unusual case someone won, a ticket successfully contested, a small claims or consumer win, a surprising ruling — for ordinary Californians to read.')
+  .replace('Never crime, violence, deaths, arrests, raids, detention, deportation cases, lawsuits or court fights, partisan politics or politicians, or anyone\'s pending immigration case.', 'Only cases that are decided, not pending. Never criminal cases, violence, deaths, abuse, immigration or deportation cases, partisan politics or politicians.')
+  .replace('End with one short paragraph saying that Imverica Legal Solutions helps families across California prepare the immigration documents they choose, at their direction, and that for legal advice they should talk to a licensed attorney.', 'End with one short paragraph saying that Imverica Legal Solutions, a registered Legal Document Assistant, prepares California court documents at the client\'s direction (it is not a law firm), and that for legal advice they should talk to a licensed attorney.');
+
 function storyPlan(n) {
-  return { n, lang: LANG_ORDER[n % LANG_ORDER.length], angle: ANGLES[n % ANGLES.length] };
+  const track = Math.floor(n / LANG_ORDER.length) % 2 === 0 ? 'story' : 'lda';
+  const list = track === 'story' ? ANGLES : COURT_ANGLES;
+  const k = Math.floor(n / (2 * LANG_ORDER.length)) * LANG_ORDER.length + (n % LANG_ORDER.length);
+  return { n, track, lang: LANG_ORDER[n % LANG_ORDER.length], angle: list[k % list.length] };
 }
+
+const systemFor = (track) => (track === 'lda' ? COURT_SYSTEM : SYSTEM);
 
 function userPrompt(plan, recent, today) {
   return [
@@ -92,18 +118,20 @@ function sourceLinks(markdown) {
 }
 
 /** Problems with a story post; [] when it passes. */
-function checkStory(parsed, { usedUrls = new Set() } = {}) {
+function checkStory(parsed, { usedUrls = new Set(), track = 'story' } = {}) {
   const problems = checkPost(parsed, { cityName: '', requireOfficial: false });
   const links = sourceLinks(parsed.markdown);
   if (links.length < 2) problems.push('it needs at least two links to pages you actually found and read (use the exact URLs from the search results)');
   const reused = links.filter((u) => usedUrls.has(u));
   if (reused.length) problems.push(`this story was already published (${reused[0]}); choose a different story`);
   const head = [parsed.title, parsed.description, parsed.social].join(' ');
-  const m = head.match(OFF_LIMITS);
-  if (m) problems.push(`the topic is off limits for this blog ("${m[0]}"): no crime, deaths, arrests, deportation, courts or politics — choose a different story`);
+  const m = head.match(track === 'lda' ? OFF_LIMITS_ALL : OFF_LIMITS) || head.match(OFF_LIMITS_ALL);
+  if (m) problems.push(track === 'lda'
+    ? `the topic is off limits for this blog ("${m[0]}"): no criminal cases, violence, deaths or politics — choose a different story`
+    : `the topic is off limits for this blog ("${m[0]}"): no crime, deaths, arrests, deportation, courts or politics — choose a different story`);
   const words = wordCount(parsed.markdown);
   if (words > 1000) problems.push(`the text is too long (${words} words; write 450–800)`);
   return [...new Set(problems)];
 }
 
-module.exports = { ANGLES, LANG_ORDER, SYSTEM, storyPlan, userPrompt, foundUrls, keepFoundLinks, sourceLinks, checkStory, normUrl, OFF_LIMITS };
+module.exports = { ANGLES, COURT_ANGLES, LANG_ORDER, SYSTEM, COURT_SYSTEM, systemFor, storyPlan, userPrompt, foundUrls, keepFoundLinks, sourceLinks, checkStory, normUrl, OFF_LIMITS };

@@ -165,6 +165,15 @@ const state0 = () => { try { return JSON.parse(memory.get('state')).n; } catch {
   }
   assert.deepStrictEqual(st.storyPlan(0).lang, 'en');
   assert.strictEqual(new Set(Array.from({ length: 16 }, (_, n) => st.storyPlan(n).lang)).size, 4, 'all four languages rotate');
+  const sps = Array.from({ length: 64 }, (_, n) => st.storyPlan(n));
+  assert.deepStrictEqual(sps.slice(0, 8).map((p) => p.track), ['story', 'story', 'story', 'story', 'lda', 'lda', 'lda', 'lda'], 'four immigration days, then four court days');
+  for (const tr of ['story', 'lda']) for (const l of ['en', 'ru', 'es', 'uk']) assert.ok(sps.some((p) => p.track === tr && p.lang === l), `${tr} posts in ${l}`);
+  assert.strictEqual(new Set(sps.filter((p) => p.track === 'lda').map((p) => p.angle.id)).size, st.COURT_ANGLES.length, 'every court angle is used');
+  assert.strictEqual(new Set(sps.filter((p) => p.track === 'story').map((p) => p.angle.id)).size, st.ANGLES.length, 'every immigration angle is used');
+  const cp = (title) => st.checkStory({ title, description: 'd'.repeat(130), social: 's', markdown: `## H\n[a](https://apnews.com/a) [b](https://www.uscis.gov/b) ${words(500)}` }, { track: 'lda' });
+  assert.strictEqual(cp('Driver wins red-light camera ticket in court').length, 0, 'court wins are allowed on the court track');
+  assert.ok(cp('Man sentenced to prison').some((p) => /off limits/.test(p)), 'criminal cases stay off limits on the court track');
+  assert.ok(st.COURT_SYSTEM.includes('Legal Document Assistant') && !st.COURT_SYSTEM.includes('immigration documents they choose'), 'court posts end with the LDA statement');
 
   // ---- markdown is safe
   const h = markdownToHtml('## Hi <b>x</b>\n[a](javascript:alert(1)) [b](https://www.uscis.gov/i-130) <img src=x onerror=1>');
