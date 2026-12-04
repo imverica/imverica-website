@@ -1,6 +1,7 @@
 name: "Blog: remove a post"
 
-# Removes one post from the live blog (Netlify Blobs). Started by hand.
+# Hides (reversible) or deletes one post on the live blog (Netlify Blobs).
+# Started by hand.
 # No deploy. Facebook/Instagram copies are removed by hand.
 on:
   workflow_dispatch:
@@ -13,6 +14,12 @@ on:
         description: "Post slug, e.g. divorce-response-galt (any value with all)"
         required: true
         type: string
+      mode:
+        description: "hide (reversible) or delete"
+        required: true
+        default: hide
+        type: choice
+        options: [hide, delete]
 
 permissions:
   contents: read
@@ -33,4 +40,5 @@ jobs:
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
           POST_LANG: ${{ inputs.lang }}
           POST_SLUG: ${{ inputs.slug }}
+          POST_MODE: ${{ inputs.mode }}
         run: node scripts/blog-remove-post.js "$POST_LANG" "$POST_SLUG"

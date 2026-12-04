@@ -26,6 +26,19 @@ const { getStore } = require('@netlify/blobs');
   const s = getStore({ name: 'imverica-blog', siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_AUTH_TOKEN });
   const key = `post/${lang}/${slug}`;
   const post = await s.get(key, { type: 'json' });
+  if (process.env.POST_MODE === 'hide') {
+    // Reversible: the post stays in storage with status "hidden" and leaves
+    // every public list; set it back to "published" to show it again.
+    if (!post) throw new Error('post not found');
+    post.status = 'hidden';
+    post.statusChangedAt = new Date().toISOString();
+    await s.setJSON(key, post);
+    const index = (await s.get('index', { type: 'json' })) || [];
+    for (const p of index) if (p.lang === lang && p.slug === slug) p.status = 'hidden';
+    await s.setJSON('index', index);
+    console.log('hidden:', lang, slug, '|', post.title);
+    return;
+  }
   console.log('post found:', Boolean(post), post ? post.title : '');
   if (post && post.social) console.log('social ids:', JSON.stringify({ facebook: post.social.facebook && post.social.facebook.id, instagram: post.social.instagram && post.social.instagram.id }));
   const index = (await s.get('index', { type: 'json' })) || [];
