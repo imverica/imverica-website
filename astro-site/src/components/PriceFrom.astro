@@ -5,12 +5,21 @@
  * Rendered by LandingBody for pages listed in src/data/formPrices.ts.
  */
 import { priceForPath } from '~/data/formPrices';
-import { usd } from '~/data/pricing';
+import { usd, TURNKEY_FEE } from '~/data/pricing';
 
 const path = Astro.url.pathname;
 const price = priceForPath(path);
 const lang = /^\/ru(\/|$)/.test(path) ? 'ru' : /^\/ua(\/|$)/.test(path) ? 'uk' : /^\/mx(\/|$)/.test(path) ? 'es' : 'en';
 const prefix = { en: '', ru: '/ru', uk: '/ua', es: '/mx' }[lang];
+const CALC: Record<string, string> = { 'N-400': 'n400', 'I-751': 'i751', 'I-765': 'ead', 'I-90': 'i90' };
+const calcKind = price ? CALC[price.code] : undefined;
+const isUscis = !!price && /^(I|N)-\d/.test(price.code);
+const L2 = {
+  en: { calc: 'When can I file? Deadline calculator', exp: 'Case delayed? Expedite request', turnkey: 'Turnkey: printed, assembled and mailed' },
+  ru: { calc: 'Когда можно подавать? Калькулятор сроков', exp: 'Дело задерживается? Запрос на ускорение', turnkey: 'Под ключ: печать, сборка и отправка' },
+  uk: { calc: 'Коли можна подавати? Калькулятор строків', exp: 'Справа затримується? Запит на прискорення', turnkey: 'Під ключ: друк, збирання і надсилання' },
+  es: { calc: '¿Cuándo puedo presentar? Calculadora de fechas', exp: '¿Caso retrasado? Solicitud de agilización', turnkey: 'Listo para enviar: impreso, armado y enviado' }
+}[lang];
 const T = {
   en: { prep: 'Document preparation', from: 'from', flat: 'flat fee, agreed before we start', online: 'online', fee: 'USCIS filing fee', feeNote: 'paid to USCIS separately', start: 'Start my request', call: 'Call', all: 'All prices', langs: 'English · Русский · Українська · Español' },
   ru: { prep: 'Подготовка документов', from: 'от', flat: 'фиксированная цена, согласуем до начала', online: 'онлайн', fee: 'Пошлина USCIS', feeNote: 'оплачивается в USCIS отдельно', start: 'Оставить заявку', call: 'Позвонить', all: 'Все цены', langs: 'English · Русский · Українська · Español' },
@@ -32,6 +41,9 @@ const T = {
       <a class="price-from-call" href="tel:+19163993992">📞 {T.call}: +1 (916) 399-3992</a>
       <a class="price-from-call" href="https://t.me/imverica" target="_blank" rel="noopener">✈️ Telegram: @imverica</a>
       <a class="price-from-all" href={`${prefix}/pricing/`}>{T.all} →</a>
+      {isUscis && <a class="price-from-all" href={`${prefix}/pricing/#turnkey`}>{L2.turnkey} +${TURNKEY_FEE} →</a>}
+      {calcKind && <a class="price-from-all" href={`${prefix}/uscis-deadline-calculator/?form=${calcKind}`}>{L2.calc} →</a>}
+      {isUscis && <a class="price-from-all" href={`${prefix}/uscis-case-delay-expedite/`}>{L2.exp} →</a>}
     </div>
   </div>
 )}

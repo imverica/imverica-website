@@ -1,0 +1,6 @@
+---
+import InfoPageView from '~/components/InfoPageView.astro';
+import { EXPEDITE_PAGE } from '~/data/deadlinePages';
+---
+<InfoPageView page={EXPEDITE_PAGE.en} lang="en" slug="/uscis-case-delay-expedite" ctaHref="/#get-started"
+  related={[{ href: '/uscis-deadline-calculator/', label: 'USCIS deadline calculator' }, { href: '/u4u/', label: 'U4U parole' }, { href: '/tps/', label: 'TPS' }, { href: '/i-131-travel-document/', label: 'I-131 travel document' }, { href: '/i-765-work-permit-help/', label: 'I-765 work permit' }]} />

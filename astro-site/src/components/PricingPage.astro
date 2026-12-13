@@ -8,7 +8,7 @@ import BaseLayout from '~/layouts/BaseLayout.astro';
 import Hero from '~/components/Hero.astro';
 import CTAStrip from '~/components/CTAStrip.astro';
 import { LOCALES, type Locale } from '~/data/i18n';
-import { CATEGORIES, DISCOUNTS, FAQ, LEGAL, PAGE, PRICING_SCHEMA, SUPPORT, UI, priceText, uscisFee, uscisFeeTitle, uscisFeeUrl, uscisFeeLabel, type Row } from '~/data/pricing';
+import { CATEGORIES, DISCOUNTS, FAQ, LEGAL, PAGE, PRICING_SCHEMA, SUPPORT, TURNKEY, UI, priceText, uscisFee, uscisFeeTitle, uscisFeeUrl, uscisFeeLabel, type Row } from '~/data/pricing';
 
 interface Props { lang?: Locale }
 const { lang = 'en' } = Astro.props as Props;
@@ -75,6 +75,24 @@ const hasRest = (row: Row) => row.rest !== undefined;
       ))}
 
       <p class="price-footnote">{t(UI.feeFootnote)}</p>
+
+      <div class="compare-strip turnkey-strip" id="turnkey">
+        <h2>{t(TURNKEY.heading)}</h2>
+        <p class="compare-intro">{t(TURNKEY.intro)}</p>
+        <div class="compare-grid">
+          {TURNKEY.tiers.map((tier) => (
+            <div class={`compare-col compare-col--${tier.kind}`}>
+              <div class={tier.featured ? 'compare-tier compare-tier--featured' : 'compare-tier'}>{t(tier.tier)}</div>
+              <div class="compare-name">{t(tier.price)}</div>
+              <ul>
+                {tier.items.map((item) => <li>{t(item)}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <p class="turnkey-guarantee">{t(TURNKEY.guarantee)}</p>
+        <p class="turnkey-note">{t(TURNKEY.note)}</p>
+      </div>
 
       <div class="discounts-strip">
         <div class="discounts-strip-head">
@@ -604,6 +622,9 @@ const hasRest = (row: Row) => row.rest !== undefined;
     }
 
     /* ===== Compare strip ===== */
+    .turnkey-strip { margin-bottom: 28px; scroll-margin-top: 90px; }
+    .turnkey-guarantee { margin: 20px auto 6px; max-width: 760px; text-align: center; color: #f2e9cf; font-size: 14px; line-height: 1.6; }
+    .turnkey-note { margin: 0 auto; max-width: 760px; text-align: center; color: #c5d1e0; font-size: 13px; line-height: 1.6; }
     .compare-strip {
       background: var(--navy-dark);
       color: #e8eef7;

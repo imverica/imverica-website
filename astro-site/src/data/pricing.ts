@@ -430,6 +430,66 @@ export const DISCOUNTS = {
   }
 };
 
+/** Service levels on top of the form price: forms only, turnkey, rush. */
+export const TURNKEY_FEE = 79;
+export const RUSH_FEE = 149;
+export const TURNKEY = {
+  heading: l('Forms only, or ready to file', 'Только формы или «под ключ»', 'Лише форми або «під ключ»', 'Solo formularios o listo para enviar'),
+  intro: l(
+    'The form price covers preparing the forms you chose. Add the turnkey package and the packet comes to USCIS assembled, printed and mailed for you.',
+    'Цена формы — это подготовка выбранных вами форм. С пакетом «под ключ» пакет документов собирается, печатается и отправляется в USCIS за вас.',
+    'Ціна форми — це підготовка обраних вами форм. З пакетом «під ключ» пакет документів збирається, друкується та надсилається до USCIS за вас.',
+    'El precio del formulario cubre preparar los formularios que usted eligió. Con el paquete listo para enviar, armamos, imprimimos y enviamos el paquete a USCIS por usted.'
+  ),
+  tiers: [
+    {
+      kind: 'software',
+      tier: l('Forms only', 'Только формы', 'Лише форми', 'Solo formularios'),
+      price: l('Form price', 'Цена формы', 'Ціна форми', 'Precio del formulario'),
+      items: [
+        l('Forms prepared at your direction from your answers', 'Формы готовятся по вашему поручению, по вашим ответам', 'Форми готуються за вашим дорученням, за вашими відповідями', 'Formularios preparados bajo su dirección con sus respuestas'),
+        l('Clerical check: every field, page and signature box', 'Техническая проверка: каждое поле, страница и место подписи', 'Технічна перевірка: кожне поле, сторінка й місце підпису', 'Revisión de forma: cada campo, página y firma'),
+        l('PDF ready for you to print, sign and mail', 'Готовый PDF: вы печатаете, подписываете и отправляете', 'Готовий PDF: ви друкуєте, підписуєте й надсилаєте', 'PDF listo para que usted lo imprima, firme y envíe'),
+        l('Where to mail it, from the form instructions', 'Куда отправлять — по инструкции к форме', 'Куди надсилати — за інструкцією до форми', 'A dónde enviarlo, según las instrucciones del formulario')
+      ]
+    },
+    {
+      kind: 'imverica', featured: true,
+      tier: l('Turnkey', 'Под ключ', 'Під ключ', 'Listo para enviar'),
+      price: l(`+${'$'}${TURNKEY_FEE} to the form price`, `+${'$'}${TURNKEY_FEE} к цене формы`, `+${'$'}${TURNKEY_FEE} до ціни форми`, `+${'$'}${TURNKEY_FEE} al precio del formulario`),
+      items: [
+        l('Everything in “Forms only”', 'Всё из «Только формы»', 'Усе з «Лише форми»', 'Todo lo de “Solo formularios”'),
+        l('Packet assembled in the order the instructions list, with a cover letter and list of enclosures', 'Пакет собран в порядке, который указан в инструкции, с сопроводительным письмом и описью', 'Пакет зібрано в порядку, вказаному в інструкції, із супровідним листом і описом', 'Paquete armado en el orden de las instrucciones, con carta de presentación y lista de documentos'),
+        l('Printed, tabbed, signature places marked', 'Распечатан, с закладками, места подписи отмечены', 'Роздрукований, із закладками, місця підпису позначені', 'Impreso, con separadores y lugares de firma marcados'),
+        l('After you sign, we mail it to USCIS with tracking (U.S. postage included) and send you the number', 'После вашей подписи отправляем в USCIS с отслеживанием (почта по США включена) и присылаем номер', 'Після вашого підпису надсилаємо до USCIS із відстеженням (пошта по США включена) і надсилаємо номер', 'Después de su firma lo enviamos a USCIS con rastreo (envío en EE. UU. incluido) y le damos el número'),
+        l('Reminders of your next USCIS dates', 'Напоминания о следующих сроках USCIS', 'Нагадування про наступні строки USCIS', 'Recordatorios de sus próximas fechas de USCIS')
+      ]
+    },
+    {
+      kind: 'attorney',
+      tier: l('Rush', 'Срочно', 'Терміново', 'Urgente'),
+      price: l(`+${'$'}${RUSH_FEE}`, `+${'$'}${RUSH_FEE}`, `+${'$'}${RUSH_FEE}`, `+${'$'}${RUSH_FEE}`),
+      items: [
+        l('Prepared within 2 business days once we have all your answers and documents', 'Готово за 2 рабочих дня после получения всех ответов и документов', 'Готово за 2 робочі дні після отримання всіх відповідей і документів', 'Listo en 2 días hábiles cuando tengamos todas sus respuestas y documentos'),
+        l('Your order goes to the front of the queue', 'Ваш заказ идёт первым в очереди', 'Ваше замовлення йде першим у черзі', 'Su orden pasa al frente de la fila'),
+        l('Combines with Turnkey', 'Можно вместе с «под ключ»', 'Можна разом із «під ключ»', 'Se combina con Listo para enviar')
+      ]
+    }
+  ],
+  guarantee: l(
+    'Preparation guarantee: if USCIS returns the packet because of a preparation mistake on our side (wrong form edition, wrong fee amount, missing page or signature place), we correct and re-prepare it free. It covers our clerical work, not USCIS decisions.',
+    'Гарантия подготовки: если USCIS вернёт пакет из-за нашей ошибки в подготовке (не та редакция формы, неверная сумма пошлины, пропущенная страница или место подписи), мы исправим и подготовим заново бесплатно. Гарантия касается нашей технической работы, а не решений USCIS.',
+    'Гарантія підготовки: якщо USCIS поверне пакет через нашу помилку в підготовці (не та редакція форми, неправильна сума збору, пропущена сторінка чи місце підпису), ми виправимо й підготуємо заново безкоштовно. Гарантія стосується нашої технічної роботи, а не рішень USCIS.',
+    'Garantía de preparación: si USCIS devuelve el paquete por un error de preparación nuestro (edición equivocada, monto de tarifa incorrecto, página o firma faltante), lo corregimos y preparamos de nuevo sin costo. Cubre nuestro trabajo de preparación, no las decisiones de USCIS.'
+  ),
+  note: l(
+    'USCIS filing fees are paid to USCIS separately. Certified translations of your documents can be added to any order at the prices above.',
+    'Пошлины USCIS оплачиваются в USCIS отдельно. Заверенные переводы ваших документов можно добавить к любому заказу по ценам выше.',
+    'Збори USCIS сплачуються до USCIS окремо. Засвідчені переклади ваших документів можна додати до будь-якого замовлення за цінами вище.',
+    'Las tarifas de USCIS se pagan a USCIS por separado. Las traducciones certificadas de sus documentos se pueden agregar a cualquier orden con los precios de arriba.'
+  )
+};
+
 export const SUPPORT = {
   heading: l('Choose the right level of support', 'Выберите нужный уровень помощи', 'Оберіть потрібний рівень допомоги', 'Elija el nivel de apoyo adecuado'),
   intro: l(

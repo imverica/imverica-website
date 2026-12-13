@@ -28,6 +28,8 @@ const schema = {
   slug={slug} lang={lang} availableLocales={['en', 'ru', 'uk', 'es']} jsonLd={[schema]}>
   <Hero lang={lang} eyebrow={page.eyebrow} heading={page.heading} sub={page.sub} ctaPrimary={{ href: ctaHref, text: page.cta }} />
 
+  <slot name="top" />
+
   <LandingBody lang={lang} related={related}>
     {page.sections.map((section) => (
       <>

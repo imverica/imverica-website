@@ -250,6 +250,8 @@ const faqSchema = {
   />
 
   <LandingBody lang={lang} related={[
+    { href: `${prefix}/uscis-case-delay-expedite/`, label: ({ en: 'USCIS delays and expedite requests', ru: 'Задержки USCIS и ускорение', uk: 'Затримки USCIS і прискорення', es: 'Retrasos de USCIS y agilización' } as Record<string, string>)[lang] },
+    { href: `${prefix}/uscis-deadline-calculator/?form=doc`, label: ({ en: 'Expiration reminder (calculator)', ru: 'Напоминание об окончании срока', uk: 'Нагадування про закінчення строку', es: 'Recordatorio de vencimiento' } as Record<string, string>)[lang] },
     { href: `${prefix}/i-765-work-permit-help`, label: 'I-765 — Employment Authorization' },
     { href: `${prefix}/uscis-document-review`, label: 'USCIS clerical completeness check' },
     { href: `${prefix}/lda`, label: 'California Legal Document Assistant' }

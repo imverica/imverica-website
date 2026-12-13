@@ -1,0 +1,6 @@
+---
+import InfoPageView from '~/components/InfoPageView.astro';
+import { EXPEDITE_PAGE } from '~/data/deadlinePages';
+---
+<InfoPageView page={EXPEDITE_PAGE.uk} lang="uk" slug="/uscis-case-delay-expedite" ctaHref="/ua/#get-started"
+  related={[{ href: '/ua/uscis-deadline-calculator/', label: 'Калькулятор строків USCIS' }, { href: '/ua/u4u/', label: 'Пароль U4U' }, { href: '/ua/tps/', label: 'TPS' }, { href: '/ua/i-131-travel-document/', label: 'I-131 travel document' }, { href: '/ua/i-765-work-permit-help/', label: 'I-765 дозвіл на роботу' }]} />

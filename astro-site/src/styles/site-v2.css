@@ -615,6 +615,9 @@ html.v2 body .price-row-meta { color: #5c5c61 !important; }
 html.v2 body .testimonial-meta { color: #6e6e73 !important; }
 html.v2 body :is(.visa-meta, [data-visa-note], .visa-disclaimer) { color: #a9b8c6 !important; }
 html.v2 body :is(.discounts-strip-head p, .compare-tier) { color: #6e6e73 !important; }
+/* tier labels on the dark pricing strips: no light pill behind them */
+html.v2 body .compare-strip .compare-tier { background: transparent !important; border-radius: 0 !important; color: #9fb0c4 !important; }
+html.v2 body .compare-strip .compare-tier--featured { color: #e3c272 !important; }
 /* chat menu before the terms box is ticked: readable grey instead of 40% opacity */
 html.v2 body .iw-menu-btn[style*="opacity: 0.4"] { opacity: 1 !important; background: #fafafc !important; }
 html.v2 body .iw-menu-btn[style*="opacity: 0.4"] :is(.iw-menu-title, .iw-menu-sub, .iw-menu-icon) { color: #6e6e73 !important; }

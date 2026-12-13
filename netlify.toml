@@ -55,6 +55,10 @@ schedule = "17 16 * * *"
 [functions."case-nudges"]
 schedule = "@daily"
 
+# Deadline reminders from the calculator (15:23 UTC ≈ 7–8 am Pacific).
+[functions."reminders-cron"]
+schedule = "23 15 * * *"
+
 [functions."generate-uscis-packet"]
 included_files = [
   "assets/form-cache/pdfs-normalized/**",
@@ -120,6 +124,11 @@ included_files = [
 [[redirects]]
   from = "/api/route"
   to = "/.netlify/functions/route"
+  status = 200
+
+[[redirects]]
+  from = "/api/reminders"
+  to = "/.netlify/functions/reminders"
   status = 200
 
 [[redirects]]

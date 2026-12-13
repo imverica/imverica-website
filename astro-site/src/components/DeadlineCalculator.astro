@@ -1,0 +1,292 @@
+---
+/**
+ * USCIS deadline calculator: pick a form, enter one date, see the filing
+ * window (rules in src/scripts/deadline-rules.mjs) and, optionally, sign up
+ * for an e-mail reminder (POST /api/reminders). Works in four languages.
+ */
+interface Props { lang: 'en' | 'ru' | 'uk' | 'es' }
+const { lang } = Astro.props;
+const prefix = { en: '', ru: '/ru', uk: '/ua', es: '/mx' }[lang];
+
+const T = {
+  en: {
+    title: 'Calculate your date',
+    what: 'What do you need to file?',
+    kinds: { n400: 'N-400 — citizenship', i751: 'I-751 — remove conditions (2-year green card)', ead: 'I-765 — work permit renewal', i90: 'I-90 — renew 10-year green card', doc: 'Parole (U4U), TPS or advance parole expiring' },
+    dateLabel: { n400: 'Date you became a permanent resident (“Resident since” on the card)', i751: 'Expiration date on your 2-year green card', ead: 'Expiration date on your work permit (EAD)', i90: 'Expiration date on your green card', doc: 'Expiration date of your parole, TPS or advance parole' },
+    years: { 5: '5 years — most permanent residents', 3: '3 years — married to and living with a U.S. citizen' },
+    calc: 'Show my dates',
+    opens: 'You can file from',
+    window: 'Filing window',
+    until: 'until',
+    expires: 'Expires on',
+    open: 'The filing window is already open.',
+    daysLeft: (n: number) => `${n} days from today`,
+    remindTitle: 'Remind me by e-mail',
+    remindText: 'We e-mail you before the date and on it. One e-mail per reminder, unsubscribe in one click.',
+    email: 'Your e-mail',
+    remind: 'Remind me',
+    ok: 'Done. Check your inbox for the confirmation.',
+    err: 'Could not save the reminder. Please try again or call +1 (916) 399-3992.',
+    order: 'Order this form',
+    help: 'Delays, expedite requests and expiring parole',
+    badDate: 'Enter a valid date.',
+    noteN400: 'Other requirements (continuous residence, physical presence) also apply. USCIS decides.',
+    noteEad: 'No automatic extension for renewals filed on or after Oct 30, 2025: file early.',
+    noteI751: 'Filed after the card expires, I-751 needs a written explanation of the delay.',
+    noteI90: 'Applications filed earlier than 6 months before expiration may be denied.',
+    noteDoc: 'We remind you 120 and 60 days before. Renewal and re-registration rules depend on each program’s USCIS notice.'
+  },
+  ru: {
+    title: 'Рассчитайте свою дату',
+    what: 'Что вам нужно подать?',
+    kinds: { n400: 'N-400 — гражданство', i751: 'I-751 — снятие условий (2-летняя грин-карта)', ead: 'I-765 — продление разрешения на работу', i90: 'I-90 — продление 10-летней грин-карты', doc: 'Истекает пароль (U4U), TPS или advance parole' },
+    dateLabel: { n400: 'Дата получения статуса постоянного жителя («Resident since» на карте)', i751: 'Дата окончания срока 2-летней грин-карты', ead: 'Дата окончания срока разрешения на работу (EAD)', i90: 'Дата окончания срока грин-карты', doc: 'Дата окончания пароля, TPS или advance parole' },
+    years: { 5: '5 лет — большинство постоянных жителей', 3: '3 года — в браке и живёте с гражданином США' },
+    calc: 'Показать даты',
+    opens: 'Подавать можно с',
+    window: 'Окно подачи',
+    until: 'по',
+    expires: 'Истекает',
+    open: 'Окно подачи уже открыто.',
+    daysLeft: (n: number) => `через ${n} дн.`,
+    remindTitle: 'Напомнить на почту',
+    remindText: 'Напишем до этой даты и в сам день. По одному письму на напоминание, отписка в один клик.',
+    email: 'Ваш e-mail',
+    remind: 'Напомнить',
+    ok: 'Готово. Подтверждение пришло на почту.',
+    err: 'Не удалось сохранить напоминание. Попробуйте ещё раз или позвоните +1 (916) 399-3992.',
+    order: 'Заказать эту форму',
+    help: 'Задержки, ускорение рассмотрения и истекающий пароль',
+    badDate: 'Введите правильную дату.',
+    noteN400: 'Есть и другие требования (непрерывное проживание, физическое присутствие). Решает USCIS.',
+    noteEad: 'С 30.10.2025 автоматического продления при подаче на продление нет: подавайте заранее.',
+    noteI751: 'Если подать I-751 после окончания срока карты, нужно письменное объяснение задержки.',
+    noteI90: 'Заявление, поданное раньше чем за 6 месяцев до окончания срока, могут отклонить.',
+    noteDoc: 'Напомним за 120 и за 60 дней. Правила продления и перерегистрации зависят от объявления USCIS по каждой программе.'
+  },
+  uk: {
+    title: 'Розрахуйте свою дату',
+    what: 'Що вам потрібно подати?',
+    kinds: { n400: 'N-400 — громадянство', i751: 'I-751 — зняття умов (2-річна грін-карта)', ead: 'I-765 — продовження дозволу на роботу', i90: 'I-90 — продовження 10-річної грін-карти', doc: 'Закінчується пароль (U4U), TPS або advance parole' },
+    dateLabel: { n400: 'Дата отримання статусу постійного жителя («Resident since» на картці)', i751: 'Дата закінчення строку 2-річної грін-карти', ead: 'Дата закінчення строку дозволу на роботу (EAD)', i90: 'Дата закінчення строку грін-карти', doc: 'Дата закінчення паролю, TPS або advance parole' },
+    years: { 5: '5 років — більшість постійних жителів', 3: '3 роки — у шлюбі й живете з громадянином США' },
+    calc: 'Показати дати',
+    opens: 'Подавати можна з',
+    window: 'Вікно подання',
+    until: 'по',
+    expires: 'Закінчується',
+    open: 'Вікно подання вже відкрите.',
+    daysLeft: (n: number) => `через ${n} дн.`,
+    remindTitle: 'Нагадати на пошту',
+    remindText: 'Напишемо до цієї дати і в сам день. По одному листу на нагадування, відписка в один клік.',
+    email: 'Ваш e-mail',
+    remind: 'Нагадати',
+    ok: 'Готово. Підтвердження надійшло на пошту.',
+    err: 'Не вдалося зберегти нагадування. Спробуйте ще раз або зателефонуйте +1 (916) 399-3992.',
+    order: 'Замовити цю форму',
+    help: 'Затримки, прискорення розгляду та пароль, що закінчується',
+    badDate: 'Введіть правильну дату.',
+    noteN400: 'Є й інші вимоги (безперервне проживання, фізична присутність). Вирішує USCIS.',
+    noteEad: 'З 30.10.2025 автоматичного продовження при поданні на продовження немає: подавайте заздалегідь.',
+    noteI751: 'Якщо подати I-751 після закінчення строку картки, потрібне письмове пояснення затримки.',
+    noteI90: 'Заяву, подану раніше ніж за 6 місяців до закінчення строку, можуть відхилити.',
+    noteDoc: 'Нагадаємо за 120 і за 60 днів. Правила продовження й перереєстрації залежать від оголошення USCIS щодо кожної програми.'
+  },
+  es: {
+    title: 'Calcule su fecha',
+    what: '¿Qué necesita presentar?',
+    kinds: { n400: 'N-400 — ciudadanía', i751: 'I-751 — quitar condiciones (green card de 2 años)', ead: 'I-765 — renovar permiso de trabajo', i90: 'I-90 — renovar green card de 10 años', doc: 'Vence su parole (U4U), TPS o advance parole' },
+    dateLabel: { n400: 'Fecha en que obtuvo la residencia (“Resident since” en la tarjeta)', i751: 'Fecha de vencimiento de su green card de 2 años', ead: 'Fecha de vencimiento de su permiso de trabajo (EAD)', i90: 'Fecha de vencimiento de su green card', doc: 'Fecha de vencimiento de su parole, TPS o advance parole' },
+    years: { 5: '5 años — la mayoría de los residentes', 3: '3 años — casado y viviendo con un ciudadano de EE. UU.' },
+    calc: 'Ver mis fechas',
+    opens: 'Puede presentar desde el',
+    window: 'Plazo para presentar',
+    until: 'hasta el',
+    expires: 'Vence el',
+    open: 'El plazo ya está abierto.',
+    daysLeft: (n: number) => `en ${n} días`,
+    remindTitle: 'Recordarme por correo',
+    remindText: 'Le escribimos antes de la fecha y ese mismo día. Un correo por recordatorio, se cancela con un clic.',
+    email: 'Su correo',
+    remind: 'Recordarme',
+    ok: 'Listo. Revise su correo para la confirmación.',
+    err: 'No se pudo guardar el recordatorio. Intente de nuevo o llame al +1 (916) 399-3992.',
+    order: 'Pedir este formulario',
+    help: 'Retrasos, solicitudes de agilización y parole por vencer',
+    badDate: 'Escriba una fecha válida.',
+    noteN400: 'También hay otros requisitos (residencia continua, presencia física). USCIS decide.',
+    noteEad: 'Sin extensión automática para renovaciones presentadas desde el 30/10/2025: preséntela con tiempo.',
+    noteI751: 'Si el I-751 se presenta después del vencimiento, necesita una explicación escrita del retraso.',
+    noteI90: 'Una solicitud presentada antes de 6 meses del vencimiento puede ser negada.',
+    noteDoc: 'Le recordamos 120 y 60 días antes. Las reglas de renovación y reinscripción dependen del aviso de USCIS de cada programa.'
+  }
+}[lang];
+
+const ORDER = { n400: '/n-400-citizenship-help/', i751: '/i-751-remove-conditions/', ead: '/i-765-work-permit-help/', i90: '/i-90-green-card-renewal/', doc: '/uscis-case-delay-expedite/' };
+const kinds = ['n400', 'i751', 'ead', 'i90', 'doc'] as const;
+const copy = {
+  lang, prefix, order: ORDER,
+  dateLabel: T.dateLabel, opens: T.opens, window: T.window, until: T.until, expires: T.expires, open: T.open,
+  ok: T.ok, err: T.err, badDate: T.badDate, orderText: T.order, help: T.help,
+  notes: { n400: T.noteN400, i751: T.noteI751, ead: T.noteEad, i90: T.noteI90, doc: T.noteDoc },
+  daysWord: T.daysLeft(0).replace('0', '{n}')
+};
+---
+<section class="dl-calc" data-dl-calc data-copy={JSON.stringify(copy)} aria-labelledby="dl-calc-title">
+  <h2 id="dl-calc-title">{T.title}</h2>
+  <form class="dl-form" data-dl-form novalidate>
+    <label class="dl-field">
+      <span>{T.what}</span>
+      <select name="kind" data-dl-kind>
+        {kinds.map((k) => <option value={k}>{T.kinds[k]}</option>)}
+      </select>
+    </label>
+    <fieldset class="dl-years" data-dl-years>
+      <label><input type="radio" name="years" value="5" checked /> {T.years[5]}</label>
+      <label><input type="radio" name="years" value="3" /> {T.years[3]}</label>
+    </fieldset>
+    <label class="dl-field">
+      <span data-dl-date-label>{T.dateLabel.n400}</span>
+      <input type="date" name="date" required min="1990-01-01" max="2100-12-31" data-dl-date />
+    </label>
+    <button type="submit" class="btn btn-accent">{T.calc}</button>
+    <p class="dl-error" data-dl-error hidden></p>
+  </form>
+
+  <div class="dl-result" data-dl-result hidden aria-live="polite">
+    <p class="dl-main" data-dl-main></p>
+    <p class="dl-sub" data-dl-sub></p>
+    <p class="dl-note" data-dl-note></p>
+    <div class="dl-links">
+      <a class="btn btn-accent" data-dl-order href="#">{T.order}</a>
+      <a class="dl-help" href={`${prefix}/uscis-case-delay-expedite/`}>{T.help} →</a>
+    </div>
+    <form class="dl-remind" data-dl-remind novalidate>
+      <strong>{T.remindTitle}</strong>
+      <span>{T.remindText}</span>
+      <div class="dl-remind-row">
+        <input type="email" name="email" required autocomplete="email" placeholder={T.email} aria-label={T.email} />
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="dl-hp" aria-hidden="true" />
+        <button type="submit" class="btn">{T.remind}</button>
+      </div>
+      <p class="dl-remind-msg" data-dl-remind-msg hidden></p>
+    </form>
+  </div>
+</section>
+
+<script>
+  import { compute } from '~/scripts/deadline-rules.mjs';
+
+  document.querySelectorAll<HTMLElement>('[data-dl-calc]').forEach((root) => {
+    const c = JSON.parse(root.dataset.copy || '{}');
+    const q = <T extends HTMLElement>(s: string) => root.querySelector(s) as T;
+    const kindSel = q<HTMLSelectElement>('[data-dl-kind]');
+    const years = q<HTMLElement>('[data-dl-years]');
+    const dateInput = q<HTMLInputElement>('[data-dl-date]');
+    const dateLabel = q<HTMLElement>('[data-dl-date-label]');
+    const result = q<HTMLElement>('[data-dl-result]');
+    const err = q<HTMLElement>('[data-dl-error]');
+    const remindMsg = q<HTMLElement>('[data-dl-remind-msg]');
+    let last: { kind: string; date: string; years: number } | null = null;
+
+    const fmt = (iso: string) => {
+      const [y, m, d] = iso.split('-').map(Number);
+      const loc = { en: 'en-US', ru: 'ru-RU', uk: 'uk-UA', es: 'es-US' }[c.lang as 'en'] || 'en-US';
+      return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(loc, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+    };
+    const today = () => { const n = new Date(); return new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())).toISOString().slice(0, 10); };
+    const daysUntil = (iso: string) => Math.round((Date.parse(iso) - Date.parse(today())) / 86400000);
+
+    const sync = () => {
+      const k = kindSel.value;
+      dateLabel.textContent = c.dateLabel[k];
+      years.hidden = k !== 'n400';
+    };
+    kindSel.addEventListener('change', () => { sync(); result.hidden = true; });
+    sync();
+
+    // ?form=n400 preselects a form (links from form pages).
+    const pre = new URLSearchParams(location.search).get('form');
+    if (pre && c.dateLabel[pre]) { kindSel.value = pre; sync(); }
+
+    q<HTMLFormElement>('[data-dl-form]').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const kind = kindSel.value;
+      const y = Number((root.querySelector('input[name="years"]:checked') as HTMLInputElement)?.value || 5);
+      const plan = compute(kind, dateInput.value, y);
+      if (!plan) { err.textContent = c.badDate; err.hidden = false; result.hidden = true; return; }
+      err.hidden = true;
+      last = { kind, date: dateInput.value, years: y };
+      const main = q<HTMLElement>('[data-dl-main]');
+      const sub = q<HTMLElement>('[data-dl-sub]');
+      const left = daysUntil(plan.opens);
+      if (kind === 'doc') {
+        main.textContent = `${c.expires} ${fmt(plan.deadline)}`;
+        sub.textContent = left > 0 ? c.daysWord.replace('{n}', String(left)) : '';
+      } else if (left <= 0) {
+        main.textContent = c.open;
+        sub.textContent = plan.deadline ? `${c.window}: ${fmt(plan.opens)} — ${fmt(plan.deadline)}` : `${c.opens} ${fmt(plan.opens)}`;
+      } else {
+        main.textContent = `${c.opens} ${fmt(plan.opens)}`;
+        sub.textContent = (plan.deadline ? `${c.window}: ${fmt(plan.opens)} — ${fmt(plan.deadline)} · ` : '') + c.daysWord.replace('{n}', String(left));
+      }
+      q<HTMLElement>('[data-dl-note]').textContent = c.notes[kind];
+      q<HTMLAnchorElement>('[data-dl-order]').href = c.prefix + c.order[kind];
+      const remindForm = q<HTMLElement>('[data-dl-remind]');
+      remindForm.hidden = plan.remind.every((d: string) => d <= today());
+      remindMsg.hidden = true;
+      result.hidden = false;
+      try { (window as any).gtag?.('event', 'deadline_calculated', { form: kind }); } catch { /* optional */ }
+    });
+
+    q<HTMLFormElement>('[data-dl-remind]').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!last) return;
+      const form = e.currentTarget as HTMLFormElement;
+      const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim();
+      const website = (form.elements.namedItem('website') as HTMLInputElement).value;
+      const btn = form.querySelector('button') as HTMLButtonElement;
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/reminders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...last, email, website, lang: c.lang })
+        });
+        const out = await res.json().catch(() => ({}));
+        remindMsg.textContent = res.ok && out.ok ? c.ok : c.err;
+      } catch {
+        remindMsg.textContent = c.err;
+      }
+      remindMsg.hidden = false;
+      btn.disabled = false;
+    });
+  });
+</script>
+
+<style>
+  .dl-calc { margin: 32px auto; width: min(760px, calc(100% - 32px)); box-sizing: border-box; padding: 24px; border: 2px solid #143254; border-radius: 16px; background: #f6f8fb; }
+  .dl-calc h2 { margin: 0 0 16px; color: #143254; }
+  .dl-form { display: grid; gap: 14px; }
+  .dl-field { display: grid; gap: 6px; font-weight: 600; color: #22303d; }
+  .dl-field select, .dl-field input, .dl-remind input[type='email'] { font: inherit; padding: 10px 12px; border: 1px solid #9aa7b4; border-radius: 10px; background: #fff; min-width: 0; width: 100%; box-sizing: border-box; }
+  .dl-years { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 15px; }
+  .dl-years[hidden] { display: none; }
+  .dl-form .btn { justify-self: start; }
+  .dl-error { color: #a4161a; margin: 0; }
+  .dl-result { margin-top: 20px; padding-top: 18px; border-top: 1px solid #c9d3dd; }
+  .dl-main { font-size: 24px; font-weight: 700; color: #143254; margin: 0 0 6px; }
+  .dl-sub { margin: 0 0 6px; color: #33414e; }
+  .dl-note { margin: 0 0 14px; color: #5d6b78; font-size: 14px; }
+  .dl-links { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin-bottom: 18px; }
+  .dl-help { font-weight: 600; color: #143254; }
+  .dl-remind { display: grid; gap: 6px; padding: 16px; border-radius: 12px; background: #fff; border: 1px solid #c9d3dd; }
+  .dl-remind[hidden] { display: none; }
+  .dl-remind span { color: #5d6b78; font-size: 14px; }
+  .dl-remind-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .dl-remind-row input[type='email'] { flex: 1 1 220px; }
+  .dl-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .dl-remind-msg { margin: 4px 0 0; font-weight: 600; color: #143254; }
+  @media (max-width: 560px) { .dl-calc { padding: 16px; } .dl-main { font-size: 20px; } .dl-form .btn, .dl-remind-row .btn { width: 100%; } }
+</style>

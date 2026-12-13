@@ -104,6 +104,8 @@ const translatedSlugs = new Set<string>([
   // NOTE: /pricing is EN-only for now; intentionally NOT in translatedSlugs
   // so RU/UA/MX nav clicks fall back to /pricing (EN) instead of 404.
   // Localised versions are queued as a follow-up.
+  '/uscis-deadline-calculator',
+  '/uscis-case-delay-expedite',
   '/about',
   '/about-imverica-legal-solutions',
   '/for-attorneys',

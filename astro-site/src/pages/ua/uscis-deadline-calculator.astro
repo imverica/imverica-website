@@ -1,0 +1,9 @@
+---
+import InfoPageView from '~/components/InfoPageView.astro';
+import DeadlineCalculator from '~/components/DeadlineCalculator.astro';
+import { DEADLINE_PAGE } from '~/data/deadlinePages';
+---
+<InfoPageView page={DEADLINE_PAGE.uk} lang="uk" slug="/uscis-deadline-calculator" ctaHref="/ua/pricing/"
+  related={[{ href: '/ua/n-400-citizenship-help/', label: 'N-400' }, { href: '/ua/i-751-remove-conditions/', label: 'I-751' }, { href: '/ua/i-765-work-permit-help/', label: 'I-765' }, { href: '/ua/i-90-green-card-renewal/', label: 'I-90' }, { href: '/ua/uscis-case-delay-expedite/', label: 'Затримки USCIS і прискорення' }]}>
+  <DeadlineCalculator slot="top" lang="uk" />
+</InfoPageView>

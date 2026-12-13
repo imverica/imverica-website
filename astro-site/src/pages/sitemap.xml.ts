@@ -69,6 +69,8 @@ const URLS: SitemapEntry[] = [
   { slug: '/fl-150-income-expense-declaration', priority: 0.7, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
   { slug: '/fl-150-checklist', priority: 0.7, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
   { slug: '/document-security', priority: 0.5, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
+  { slug: '/uscis-deadline-calculator', priority: 0.8, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
+  { slug: '/uscis-case-delay-expedite', priority: 0.8, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
   { slug: '/fl-160-property-declaration', priority: 0.7, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
   { slug: '/fl-300-request-for-order', priority: 0.8, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
   { slug: '/fl-105-uccjea', priority: 0.7, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
