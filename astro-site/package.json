@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "postbuild": "node scripts/strip-duplicates.mjs",
+    "postbuild": "node scripts/strip-duplicates.mjs && node scripts/trailing-slash-links.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check"

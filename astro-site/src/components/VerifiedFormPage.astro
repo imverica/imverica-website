@@ -248,8 +248,19 @@ const heading = `${v.code} — ${t.heading}`;
 // what people type, then the service and the place.
 const SHORT: Record<Locale, string> = { en: 'Document Preparation in California', ru: 'подготовка документов в Калифорнии', uk: 'підготовка документів у Каліфорнії', es: 'preparación de documentos en California' };
 const formName = v.name[lang].charAt(0).toUpperCase() + v.name[lang].slice(1);
-const title = `${v.code} ${formName} — ${SHORT[lang]} | Imverica`;
-const description = `${v.code} (${v.name[lang]}) — ${t.description}`;
+// Search Console (Dec 2026) showed what people type for some forms; these
+// pages use that wording instead of the generic title.
+const SEO: Partial<Record<string, Partial<Record<Locale, { title: string; description: string }>>>> = {
+  i693: { en: { title: 'Form I-693 Medical Exam for a Green Card: How It Works | Imverica', description: 'What the I-693 immigration medical exam is, who the civil surgeon is, what the doctor fills in, and how the sealed form is filed with USCIS. Flat fee.' } },
+  i131: {
+    ru: { title: 'Форма I-131: образец заполнения, в том числе для украинцев | Imverica', description: 'Что такое форма I-131 (документ для поездок, advance parole, re-parole для украинцев), что в ней спрашивают и какие документы собирают.' },
+    uk: { title: 'Форма I-131: як заповнити, зокрема для українців | Imverica', description: 'Що таке форма I-131 (документ для поїздок, advance parole, re-parole для українців), що в ній питають і які документи збирають.' }
+  },
+  i90: { ru: { title: 'I-90: продление и замена грин-карты | Imverica', description: 'Форма I-90 для продления или замены грин-карты: когда её подают, что в ней спрашивают и какие документы собирают. Подготовка по вашему поручению.' } }
+};
+const seo = SEO[kind] && SEO[kind]![lang];
+const title = seo ? seo.title : `${v.code} ${formName} — ${SHORT[lang]} | Imverica`;
+const description = seo ? seo.description : `${v.code} (${v.name[lang]}) — ${t.description}`;
 const faq: FaqItem[] = t.faqs.map(([q, a]) => ({ q, a }));
 const serviceSchema = {
   '@context': 'https://schema.org', '@type': 'Service',

@@ -6,9 +6,19 @@ import CategoryTiles from '~/components/CategoryTiles.astro';
 import WhyUs from '~/components/WhyUs.astro';
 import FAQSection from '~/components/FAQSection.astro';
 import CTAStrip from '~/components/CTAStrip.astro';
+import FaqBlock from '~/components/FaqBlock.astro';
+import { faqSchema, type FaqItem } from '~/data/orgSchema';
 
-const title = 'What is a California Legal Document Assistant? | Imverica';
-const description = 'A Legal Document Assistant (LDA) is a California-registered, bonded non-attorney authorized to prepare legal documents at the self-represented party direction. Lower cost than an attorney. Cal. Bus. & Prof. Code §§6400-6415.';
+const title = 'Legal Document Assistant (LDA) in California: What They Do | Imverica';
+const description = 'A registered California Legal Document Assistant prepares court, business and immigration paperwork at your direction, for less than a lawyer. Statewide.';
+
+// Questions in the words people search with (Search Console, Dec 2026).
+const searchFaq: FaqItem[] = [
+  { q: 'Is a legal document assistant the same as a legal document preparer?', a: 'In California the registered title is Legal Document Assistant (LDA). People also search for "legal document preparer" or "document preparation service" — an LDA is the California-registered, bonded version of that service, and must give you a written contract and the notice that it is not an attorney.' },
+  { q: 'Can a legal document assistant help with immigration document preparation?', a: 'Immigration forms are prepared under California’s Immigration Consultant Act, a separate registration and bond. Imverica’s founder holds both, so the same team prepares the USCIS forms you choose (for example I-130, I-485, I-765, N-400) and California court and business forms — at your direction, without legal advice.' },
+  { q: 'Do you work with clients in Los Angeles, San Diego, San Francisco, San Jose and Sacramento?', a: 'Yes. Imverica works remotely with clients throughout California: documents, questions and signatures are handled online and by phone, in English, Russian, Ukrainian or Spanish.' },
+  { q: 'How much does a legal document assistant cost compared with a lawyer?', a: 'An LDA charges for document preparation only, not legal advice, so fees are usually far below attorney fees. Imverica publishes flat fees for each form on its pricing page; government filing fees are separate.' }
+];
 
 const schema = {
   '@context': 'https://schema.org',
@@ -19,7 +29,7 @@ const schema = {
 };
 ---
 <BaseLayout title={title} description={description} canonical="https://imverica.com/lda"
-  slug="/lda" jsonLd={[schema]}>
+  slug="/lda" jsonLd={[schema, faqSchema(searchFaq)]}>
   <Hero
     eyebrow="California Bus. & Prof. Code §§6400-6415"
     heading="What is a California Legal Document Assistant?"
@@ -148,6 +158,8 @@ const schema = {
       law). For immigration: §§22440-22448 (Immigration Consultant Act).
     </cite>
   </LandingBody>
+
+  <FaqBlock heading="Legal document assistant and document preparer questions" items={searchFaq} />
 
   <WhyUs />
 
