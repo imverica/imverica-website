@@ -1,0 +1,42 @@
+name: USCIS sandbox check
+
+# Tests Imverica's own USCIS developer app (Case Status API, sandbox) with
+# the keys stored as repository secrets. Prints mock sandbox data only.
+on:
+  workflow_dispatch:
+    inputs:
+      receipts:
+        description: 'Sandbox receipt numbers, space separated (empty = read them from the API docs)'
+        required: false
+        default: ''
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Sandbox receipt numbers from the developer portal docs
+        id: docs
+        run: |
+          found=""
+          for u in https://developer.uscis.gov/api/case-status https://developer.uscis.gov/api/case-status-api https://developer.uscis.gov/apis; do
+            curl -s --max-time 25 -A "Mozilla/5.0 (imverica sandbox check)" "$u" -o /tmp/doc.html || true
+            echo "== $u $(wc -c < /tmp/doc.html) bytes"
+            grep -oE 'https://api(-int)?\.uscis\.gov[^"<> ]*' /tmp/doc.html | sort -u | head -10
+            r=$(grep -oE '\b[A-Z]{3}[0-9]{10}\b' /tmp/doc.html | sort -u | head -12 | tr '\n' ' ')
+            found="$found $r"
+          done
+          echo "receipts in docs: $found"
+          echo "found=$found" >> "$GITHUB_OUTPUT"
+      - name: Call the sandbox
+        env:
+          USCIS_CLIENT_ID: ${{ secrets.USCIS_CLIENT_ID }}
+          USCIS_CLIENT_SECRET: ${{ secrets.USCIS_CLIENT_SECRET }}
+          RECEIPTS: ${{ inputs.receipts }}
+          FOUND: ${{ steps.docs.outputs.found }}
+        run: |
+          set -f
+          node scripts/uscis-sandbox-check.js $RECEIPTS $FOUND EAC9999103402 EAC9999103403 EAC9999103404
