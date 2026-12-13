@@ -1,4 +1,5 @@
 ---
+import PriceFrom from '~/components/PriceFrom.astro';
 /**
  * Shared visual shell for service-specific landing pages.
  * Each page sets its own title/meta/JSON-LD via BaseLayout and writes
@@ -21,6 +22,7 @@ const { related = [] } = Astro.props;
 <section class="lb-section">
   <div class="lb-inner">
     <article class="lb-article">
+      <PriceFrom />
       <slot />
     </article>
 

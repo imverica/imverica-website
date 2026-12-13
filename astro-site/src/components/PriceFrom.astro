@@ -1,0 +1,48 @@
+---
+/**
+ * Price box at the top of a form page: "Document preparation from $X",
+ * the USCIS filing fee when there is one, and Start / Call / All prices.
+ * Rendered by LandingBody for pages listed in src/data/formPrices.ts.
+ */
+import { priceForPath } from '~/data/formPrices';
+import { usd } from '~/data/pricing';
+
+const path = Astro.url.pathname;
+const price = priceForPath(path);
+const lang = /^\/ru(\/|$)/.test(path) ? 'ru' : /^\/ua(\/|$)/.test(path) ? 'uk' : /^\/mx(\/|$)/.test(path) ? 'es' : 'en';
+const prefix = { en: '', ru: '/ru', uk: '/ua', es: '/mx' }[lang];
+const T = {
+  en: { prep: 'Document preparation', from: 'from', flat: 'flat fee, agreed before we start', online: 'online', fee: 'USCIS filing fee', feeNote: 'paid to USCIS separately', start: 'Start my request', call: 'Call', all: 'All prices', langs: 'English · Русский · Українська · Español' },
+  ru: { prep: 'Подготовка документов', from: 'от', flat: 'фиксированная цена, согласуем до начала', online: 'онлайн', fee: 'Пошлина USCIS', feeNote: 'оплачивается в USCIS отдельно', start: 'Оставить заявку', call: 'Позвонить', all: 'Все цены', langs: 'English · Русский · Українська · Español' },
+  uk: { prep: 'Підготовка документів', from: 'від', flat: 'фіксована ціна, погоджуємо до початку', online: 'онлайн', fee: 'Збір USCIS', feeNote: 'сплачується в USCIS окремо', start: 'Залишити заявку', call: 'Зателефонувати', all: 'Усі ціни', langs: 'English · Русский · Українська · Español' },
+  es: { prep: 'Preparación de documentos', from: 'desde', flat: 'tarifa fija, acordada antes de empezar', online: 'en línea', fee: 'Tarifa de USCIS', feeNote: 'se paga a USCIS por separado', start: 'Iniciar mi solicitud', call: 'Llamar', all: 'Todos los precios', langs: 'English · Русский · Українська · Español' }
+}[lang];
+---
+{price && (
+  <div class="price-from" data-price-code={price.code}>
+    <div class="price-from-main">
+      <span class="price-from-label">{T.prep} · {price.code}</span>
+      <span class="price-from-amount">{price.from ? `${T.from} ` : ''}{usd(price.amount)}</span>
+      <span class="price-from-note">{T.flat}</span>
+      {price.fee && <span class="price-from-fee">{T.fee}: {usd(price.fee.paper)}{price.fee.online ? ` (${T.online} ${usd(price.fee.online)})` : ''} — {T.feeNote}</span>}
+      <span class="price-from-langs">{T.langs}</span>
+    </div>
+    <div class="price-from-actions">
+      <a class="btn btn-accent" href={`${prefix}/#get-started?form=${encodeURIComponent(price.code)}`}>{T.start}</a>
+      <a class="price-from-call" href="tel:+19163993992">📞 {T.call}: +1 (916) 399-3992</a>
+      <a class="price-from-all" href={`${prefix}/pricing/`}>{T.all} →</a>
+    </div>
+  </div>
+)}
+<style is:global>
+  .price-from { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: space-between; margin: 0 0 28px; padding: 20px 22px; border: 2px solid #143254; border-radius: 14px; background: #f6f8fb; }
+  .price-from-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .price-from-label { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: #5d6b78; }
+  .price-from-amount { font-size: 34px; font-weight: 700; line-height: 1.1; color: #143254; }
+  .price-from-note, .price-from-fee, .price-from-langs { font-size: 14px; color: #33414e; }
+  .price-from-langs { color: #5d6b78; }
+  .price-from-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .price-from-call, .price-from-all { font-size: 15px; font-weight: 600; color: #143254; text-decoration: none; }
+  .price-from-call:hover, .price-from-all:hover { text-decoration: underline; }
+  @media (max-width: 560px) { .price-from { padding: 16px; } .price-from-amount { font-size: 28px; } .price-from-actions { width: 100%; } .price-from-actions .btn { width: 100%; text-align: center; } }
+</style>
