@@ -148,16 +148,16 @@ export function priceText(price: Price, lang: Locale): string {
 // ── Page copy ─────────────────────────────────────────────────────────────
 export const PAGE = {
   title: l(
-    'Pricing — Flat-Fee Document Preparation | Imverica Legal Solutions',
-    'Цены на подготовку документов | Imverica Legal Solutions',
-    'Ціни на підготовку документів | Imverica Legal Solutions',
-    'Precios de preparación de documentos | Imverica Legal Solutions'
+    'Immigration & Legal Document Preparation Prices (Flat Fees) | Imverica',
+    'Сколько стоит оформить документы: грин-карта, гражданство, развод | Imverica',
+    'Скільки коштує оформити документи: грін-карта, громадянство | Imverica',
+    '¿Cuánto cuesta arreglar papeles? Precios fijos de preparación | Imverica'
   ),
   description: l(
-    'Transparent pricing for client-selected USCIS and California documents, plus separate attorney-directed EOIR support. Larger document packets are quoted after complete intake. Imverica is not a law firm.',
-    'Цены на подготовку выбранных клиентом документов USCIS и судов Калифорнии. Отдельно — поддержка по делам EOIR по поручению адвоката. Крупные пакеты рассчитываются после анкеты. Imverica не юридическая фирма.',
-    'Ціни на підготовку обраних клієнтом документів USCIS і судів Каліфорнії. Окремо — підтримка у справах EOIR за дорученням адвоката. Великі пакети розраховуються після анкети. Imverica не юридична фірма.',
-    'Precios para preparar los documentos de USCIS y de las cortes de California que el cliente elige, y apoyo aparte en asuntos de EOIR bajo la dirección de un abogado. Los paquetes grandes se cotizan tras el cuestionario. Imverica no es un bufete de abogados.'
+    'Flat fees for USCIS forms (I-130 $499, I-765 $199, N-400 $469) and California court and business filings, with live USCIS fees. Not a law firm.',
+    'Фиксированные цены: I-130 $499, I-765 $199, гражданство N-400 $469, развод от $349. Пошлины USCIS отдельно, актуальные. Не юридическая фирма.',
+    'Фіксовані ціни: I-130 $499, I-765 $199, громадянство N-400 $469, розлучення від $349. Збори USCIS окремо, актуальні. Не юридична фірма.',
+    'Tarifas fijas: I-130 $499, permiso de trabajo I-765 $199, ciudadanía N-400 $469, divorcio desde $349. Tarifas de USCIS aparte. No somos abogados.'
   ),
   eyebrow: l(
     'Flat fees · no hourly creep · no surprises',
