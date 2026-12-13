@@ -1,0 +1,9 @@
+---
+import InfoPageView from '~/components/InfoPageView.astro';
+import CaseStatusTools from '~/components/CaseStatusTools.astro';
+import { CASE_STATUS_PAGE } from '~/data/deadlinePages';
+---
+<InfoPageView page={CASE_STATUS_PAGE.en} lang="en" slug="/uscis-case-status" ctaHref="/account.html#uscis-cases"
+  related={[{ href: '/uscis-deadline-calculator/', label: 'USCIS deadline calculator' }, { href: '/uscis-case-delay-expedite/', label: 'USCIS delays and expedite requests' }, { href: '/i-765-work-permit-help/', label: 'I-765 work permit' }, { href: '/i-90-green-card-renewal/', label: 'I-90 green card renewal' }, { href: '/n-400-citizenship-help/', label: 'N-400 citizenship' }]}>
+  <CaseStatusTools slot="top" lang="en" />
+</InfoPageView>

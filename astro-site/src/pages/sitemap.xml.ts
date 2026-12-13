@@ -71,6 +71,7 @@ const URLS: SitemapEntry[] = [
   { slug: '/document-security', priority: 0.5, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
   { slug: '/uscis-deadline-calculator', priority: 0.8, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
   { slug: '/uscis-case-delay-expedite', priority: 0.8, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
+  { slug: '/uscis-case-status', priority: 0.85, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
   { slug: '/fl-160-property-declaration', priority: 0.7, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
   { slug: '/fl-300-request-for-order', priority: 0.8, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },
   { slug: '/fl-105-uccjea', priority: 0.7, changefreq: 'monthly', translatedLocales: ['ru', 'uk', 'es'] },

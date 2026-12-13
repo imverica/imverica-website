@@ -59,6 +59,11 @@ schedule = "@daily"
 [functions."reminders-cron"]
 schedule = "23 15 * * *"
 
+# Tracked USCIS cases (cabinet): weekdays 14:37 UTC ≈ 9:37 am Eastern, inside
+# the hours the USCIS API answers.
+[functions."uscis-cases-cron"]
+schedule = "37 14 * * 1-5"
+
 [functions."generate-uscis-packet"]
 included_files = [
   "assets/form-cache/pdfs-normalized/**",
@@ -129,6 +134,16 @@ included_files = [
 [[redirects]]
   from = "/api/reminders"
   to = "/.netlify/functions/reminders"
+  status = 200
+
+[[redirects]]
+  from = "/api/case-status"
+  to = "/.netlify/functions/case-status"
+  status = 200
+
+[[redirects]]
+  from = "/api/uscis-cases"
+  to = "/.netlify/functions/uscis-cases"
   status = 200
 
 [[redirects]]

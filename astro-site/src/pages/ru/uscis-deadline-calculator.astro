@@ -4,6 +4,6 @@ import DeadlineCalculator from '~/components/DeadlineCalculator.astro';
 import { DEADLINE_PAGE } from '~/data/deadlinePages';
 ---
 <InfoPageView page={DEADLINE_PAGE.ru} lang="ru" slug="/uscis-deadline-calculator" ctaHref="/ru/pricing/"
-  related={[{ href: '/ru/n-400-citizenship-help/', label: 'N-400' }, { href: '/ru/i-751-remove-conditions/', label: 'I-751' }, { href: '/ru/i-765-work-permit-help/', label: 'I-765' }, { href: '/ru/i-90-green-card-renewal/', label: 'I-90' }, { href: '/ru/uscis-case-delay-expedite/', label: 'Задержки USCIS и ускорение' }]}>
+  related={[{ href: '/ru/uscis-case-status/', label: 'Статус дела и сроки USCIS' }, { href: '/ru/n-400-citizenship-help/', label: 'N-400' }, { href: '/ru/i-751-remove-conditions/', label: 'I-751' }, { href: '/ru/i-765-work-permit-help/', label: 'I-765' }, { href: '/ru/i-90-green-card-renewal/', label: 'I-90' }, { href: '/ru/uscis-case-delay-expedite/', label: 'Задержки USCIS и ускорение' }]}>
   <DeadlineCalculator slot="top" lang="ru" />
 </InfoPageView>

@@ -106,6 +106,7 @@ const translatedSlugs = new Set<string>([
   // Localised versions are queued as a follow-up.
   '/uscis-deadline-calculator',
   '/uscis-case-delay-expedite',
+  '/uscis-case-status',
   '/about',
   '/about-imverica-legal-solutions',
   '/for-attorneys',

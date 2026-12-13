@@ -285,6 +285,31 @@ nav{background:#fff;border-bottom:1px solid var(--border);padding:0 2.5rem;displ
 .clio-card-actions a,.clio-card-actions button{font:600 13px var(--font-system);padding:9px 16px;border-radius:999px;border:1px solid var(--navy);background:var(--navy);color:#fff;text-decoration:none;cursor:pointer;display:inline-block;}
 .clio-card-actions button.ghost{background:#fff;color:var(--navy);}
 .clio-card.is-connected{border-color:#d9e6dc;background:#f4faf5;}
+/* My USCIS cases + deadline reminders */
+.uc-card{margin-top:1.2rem;border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.3rem;background:#fbfcfd;scroll-margin-top:80px;}
+.uc-card h3{margin:0 0 4px;font-size:17px;color:var(--navy-dark);}
+.uc-card h4{margin:18px 0 6px;font-size:14px;color:var(--navy-dark);}
+.uc-sub{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 12px;}
+.uc-case{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:0 0 10px;background:#fff;}
+.uc-case-top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between;}
+.uc-receipt{font:600 14px var(--font-system);letter-spacing:.05em;color:var(--navy-dark);}
+.uc-status{font-size:15px;font-weight:700;color:var(--navy-dark);margin:6px 0 2px;}
+.uc-meta{font-size:12px;color:var(--muted);}
+.uc-text{font-size:13px;color:#33414e;line-height:1.5;margin:4px 0 0;}
+.uc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.uc-actions button,.uc-actions a,.uc-add button{font:600 12px var(--font-system);padding:7px 12px;border-radius:999px;border:1px solid var(--navy);background:#fff;color:var(--navy);text-decoration:none;cursor:pointer;}
+.uc-add{display:grid;gap:8px;margin-top:6px;}
+.uc-add-row{display:flex;flex-wrap:wrap;gap:8px;}
+.uc-add input[type=text]{flex:1 1 200px;font:600 15px var(--font-system);letter-spacing:.05em;padding:9px 12px;border:1px solid var(--border);border-radius:8px;min-width:0;}
+.uc-add button{background:var(--navy);color:#fff;}
+.uc-consent{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#33414e;}
+.uc-msg{font-size:13px;margin:0;}
+.uc-msg.err{color:#a4161a;}
+.uc-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:13px;}
+.uc-links a{color:var(--navy);font-weight:600;}
+.uc-rem{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding:8px 0;font-size:13px;}
+.uc-rem button{font:600 12px var(--font-system);background:none;border:0;color:var(--muted);cursor:pointer;text-decoration:underline;}
+.uc-empty{font-size:13px;color:var(--muted);margin:0 0 8px;}
 /* Sign out — top-right corner of the cabinet, above the hero */
 .dash-topbar{display:flex;justify-content:flex-end;align-items:center;margin-bottom:12px;}
 .dash-signout{font-size:12.5px;padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--navy);font-weight:600;font-family:var(--font-system);cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s;}
@@ -914,6 +939,25 @@ html.v2 :is(a,button,[role="button"],select):focus-visible{outline:2px solid #3a
   </div>
 
   <div id="orders"></div>
+
+  <!-- ===== My USCIS cases + deadline reminders (/api/uscis-cases) ===== -->
+  <section id="uscis-cases" class="uc-card" aria-labelledby="uc-title">
+    <h3 id="uc-title">My USCIS cases</h3>
+    <p class="uc-sub" id="uc-sub"></p>
+    <div id="uc-list"></div>
+    <form class="uc-add" id="uc-add" onsubmit="ucAdd(event)" novalidate>
+      <div class="uc-add-row">
+        <input type="text" id="uc-receipt" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="EAC1234567890" aria-labelledby="uc-add-label">
+        <button type="submit" id="uc-add-btn">Add case</button>
+      </div>
+      <span id="uc-add-label" class="uc-meta"></span>
+      <label class="uc-consent"><input type="checkbox" id="uc-consent"> <span id="uc-consent-text"></span></label>
+      <p class="uc-msg" id="uc-msg"></p>
+    </form>
+    <div class="uc-links" id="uc-links"></div>
+    <h4 id="uc-rem-title"></h4>
+    <div id="uc-rem-list"></div>
+  </section>
 
   <!-- ===== Clio integration (for attorney accounts) ===== -->
   <div id="clio-card" class="clio-card hidden">
@@ -2025,6 +2069,80 @@ let chatPoll=null, chatLastCount=-1;
 let chatPending=[]; // not-yet-sent attachments: {name,type,dataBase64,size}
 const CHAT_MAX_FILES=3, CHAT_MAX_BYTES=4*1024*1024;
 function escText(t){ const d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+
+// ===== My USCIS cases + deadline reminders =====
+var UC = {
+  en: { title:'My USCIS cases', sub:'Add your receipt number and we check it with USCIS every weekday. When the status changes, you get an e-mail.', subWait:'Add your receipt numbers now. Automatic checks start when Imverica’s connection to USCIS goes live; until then use the USCIS link on each case.', add:'Add case', addLabel:'Receipt number: 3 letters and 10 digits (form I-797C)', consent:'This is my case, or the applicant agreed that Imverica checks it with USCIS.', empty:'No cases yet.', refresh:'Check now', remove:'Remove', usLink:'USCIS case status ↗', checked:'Checked', updated:'Updated by USCIS', waiting:'Waiting for the USCIS connection', times:'USCIS processing times ↗', calc:'Deadline calculator', exp:'Delays and expedite requests', remTitle:'Deadline reminders', remEmpty:'No reminders. Set one in the deadline calculator.', remOpens:'filing from', remDoc:'expires', remove2:'Delete', errReceipt:'Enter 3 letters and 10 digits, for example EAC1234567890.', errConsent:'Please confirm that you may track this case.', errLimit:'You can track up to 10 cases.', errServer:'Could not save. Try again.', added:'Added.', confirmRemove:'Stop tracking this case?',
+    kinds:{n400:'N-400 citizenship',i751:'I-751 remove conditions',ead:'I-765 work permit renewal',i90:'I-90 green card renewal',doc:'Parole / TPS / advance parole'} },
+  ru: { title:'Мои дела в USCIS', sub:'Добавьте номер receipt, и мы будем проверять его в USCIS каждый рабочий день. Когда статус изменится, придёт письмо.', subWait:'Номера дел можно добавить уже сейчас. Автоматическая проверка начнётся, когда подключение Imverica к USCIS заработает; до этого статус можно открыть по ссылке USCIS у каждого дела.', add:'Добавить дело', addLabel:'Номер receipt: 3 буквы и 10 цифр (форма I-797C)', consent:'Это моё дело, или заявитель согласился, чтобы Imverica проверяла его в USCIS.', empty:'Пока нет дел.', refresh:'Проверить сейчас', remove:'Удалить', usLink:'Статус на сайте USCIS ↗', checked:'Проверено', updated:'Обновлено USCIS', waiting:'Ждёт подключения к USCIS', times:'Сроки рассмотрения USCIS ↗', calc:'Калькулятор сроков', exp:'Задержки и ускорение', remTitle:'Напоминания о сроках', remEmpty:'Напоминаний нет. Поставить можно в калькуляторе сроков.', remOpens:'подавать с', remDoc:'истекает', remove2:'Удалить', errReceipt:'Введите 3 буквы и 10 цифр, например EAC1234567890.', errConsent:'Подтвердите, что можете отслеживать это дело.', errLimit:'Можно отслеживать до 10 дел.', errServer:'Не удалось сохранить. Попробуйте ещё раз.', added:'Добавлено.', confirmRemove:'Перестать отслеживать это дело?',
+    kinds:{n400:'N-400 гражданство',i751:'I-751 снятие условий',ead:'I-765 продление разрешения на работу',i90:'I-90 продление грин-карты',doc:'Пароль / TPS / advance parole'} },
+  uk: { title:'Мої справи в USCIS', sub:'Додайте номер receipt, і ми перевірятимемо його в USCIS щоробочого дня. Коли статус зміниться, надійде лист.', subWait:'Номери справ можна додати вже зараз. Автоматична перевірка почнеться, коли підключення Imverica до USCIS запрацює; доти статус можна відкрити за посиланням USCIS біля кожної справи.', add:'Додати справу', addLabel:'Номер receipt: 3 літери й 10 цифр (форма I-797C)', consent:'Це моя справа, або заявник погодився, щоб Imverica перевіряла її в USCIS.', empty:'Поки немає справ.', refresh:'Перевірити зараз', remove:'Видалити', usLink:'Статус на сайті USCIS ↗', checked:'Перевірено', updated:'Оновлено USCIS', waiting:'Чекає підключення до USCIS', times:'Строки розгляду USCIS ↗', calc:'Калькулятор строків', exp:'Затримки та прискорення', remTitle:'Нагадування про строки', remEmpty:'Нагадувань немає. Встановити можна в калькуляторі строків.', remOpens:'подавати з', remDoc:'закінчується', remove2:'Видалити', errReceipt:'Введіть 3 літери й 10 цифр, наприклад EAC1234567890.', errConsent:'Підтвердьте, що можете відстежувати цю справу.', errLimit:'Можна відстежувати до 10 справ.', errServer:'Не вдалося зберегти. Спробуйте ще раз.', added:'Додано.', confirmRemove:'Припинити відстежувати цю справу?',
+    kinds:{n400:'N-400 громадянство',i751:'I-751 зняття умов',ead:'I-765 продовження дозволу на роботу',i90:'I-90 продовження грін-карти',doc:'Пароль / TPS / advance parole'} },
+  es: { title:'Mis casos de USCIS', sub:'Agregue su número de recibo y lo consultamos con USCIS cada día hábil. Cuando cambie el estado, recibirá un correo.', subWait:'Ya puede agregar sus números de recibo. La consulta automática empieza cuando la conexión de Imverica con USCIS esté activa; mientras tanto use el enlace de USCIS de cada caso.', add:'Agregar caso', addLabel:'Número de recibo: 3 letras y 10 números (formulario I-797C)', consent:'Es mi caso, o el solicitante aceptó que Imverica lo consulte con USCIS.', empty:'Aún no hay casos.', refresh:'Consultar ahora', remove:'Quitar', usLink:'Estado en el sitio de USCIS ↗', checked:'Consultado', updated:'Actualizado por USCIS', waiting:'Esperando la conexión con USCIS', times:'Tiempos de procesamiento de USCIS ↗', calc:'Calculadora de fechas', exp:'Retrasos y agilización', remTitle:'Recordatorios de fechas', remEmpty:'Sin recordatorios. Puede crear uno en la calculadora de fechas.', remOpens:'presentar desde', remDoc:'vence', remove2:'Eliminar', errReceipt:'Escriba 3 letras y 10 números, por ejemplo EAC1234567890.', errConsent:'Confirme que puede seguir este caso.', errLimit:'Puede seguir hasta 10 casos.', errServer:'No se pudo guardar. Intente de nuevo.', added:'Agregado.', confirmRemove:'¿Dejar de seguir este caso?',
+    kinds:{n400:'N-400 ciudadanía',i751:'I-751 quitar condiciones',ead:'I-765 renovar permiso de trabajo',i90:'I-90 renovar green card',doc:'Parole / TPS / advance parole'} }
+};
+function ucT(){ return UC[CURRENT_LANG] || UC.en; }
+function ucPrefix(){ return ({ru:'/ru',uk:'/ua',es:'/mx'})[CURRENT_LANG] || ''; }
+var ucLive = false;
+async function loadUscisCases(){
+  var card=$('uscis-cases'); if(!card) return;
+  var t=ucT();
+  $('uc-title').textContent=t.title; $('uc-add-btn').textContent=t.add; $('uc-add-label').textContent=t.addLabel;
+  $('uc-consent-text').textContent=t.consent; $('uc-rem-title').textContent=t.remTitle;
+  var p=ucPrefix();
+  $('uc-links').innerHTML='<a href="https://egov.uscis.gov/processing-times/" target="_blank" rel="noopener">'+escText(t.times)+'</a>'+
+    '<a href="'+p+'/uscis-deadline-calculator/" target="_blank" rel="noopener">'+escText(t.calc)+'</a>'+
+    '<a href="'+p+'/uscis-case-delay-expedite/" target="_blank" rel="noopener">'+escText(t.exp)+'</a>';
+  var d={};
+  try { d=await fetch('/api/uscis-cases?lang='+encodeURIComponent(CURRENT_LANG),{credentials:'include',headers:{Accept:'application/json'}}).then(function(r){return r.json();}); } catch(e){ d={}; }
+  if(!d || !d.ok){ $('uc-sub').textContent=t.sub; $('uc-list').innerHTML=''; $('uc-rem-list').innerHTML=''; return; }
+  ucLive=!!d.live;
+  $('uc-sub').textContent= ucLive ? t.sub : t.subWait;
+  ucRenderCases(d.cases||[]); ucRenderReminders(d.reminders||[]);
+  if(location.hash==='#uscis-cases'){ try{ card.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
+}
+function ucRenderCases(cases){
+  var t=ucT();
+  if(!cases.length){ $('uc-list').innerHTML='<p class="uc-empty">'+escText(t.empty)+'</p>'; return; }
+  $('uc-list').innerHTML=cases.map(function(c){
+    var status = c.title ? '<div class="uc-status">'+escText(c.title)+'</div>' : '<div class="uc-meta">'+escText(c.checkable ? '' : t.waiting)+'</div>';
+    var meta = [c.form||'', c.modified ? t.updated+': '+c.modified : '', c.checkedAt ? t.checked+': '+String(c.checkedAt).slice(0,10) : ''].filter(Boolean).join(' · ');
+    return '<div class="uc-case"><div class="uc-case-top"><span class="uc-receipt">'+escText(c.receipt)+'</span><span class="uc-meta">'+escText(meta)+'</span></div>'+
+      status+(c.text ? '<p class="uc-text">'+escText(c.text)+'</p>' : '')+
+      '<div class="uc-actions">'+(c.checkable ? '<button type="button" onclick="ucRefresh(\''+c.id+'\')">'+escText(t.refresh)+'</button>' : '')+
+      '<a href="https://egov.uscis.gov/" target="_blank" rel="noopener">'+escText(t.usLink)+'</a>'+
+      '<button type="button" onclick="ucRemove(\''+c.id+'\')">'+escText(t.remove)+'</button></div></div>';
+  }).join('');
+}
+function ucRenderReminders(list){
+  var t=ucT();
+  if(!list.length){ $('uc-rem-list').innerHTML='<p class="uc-empty">'+escText(t.remEmpty)+' <a href="'+ucPrefix()+'/uscis-deadline-calculator/" target="_blank" rel="noopener">'+escText(t.calc)+' →</a></p>'; return; }
+  $('uc-rem-list').innerHTML=list.map(function(r){
+    var what=(t.kinds[r.kind]||r.kind)+' — '+(r.kind==='doc' ? t.remDoc : t.remOpens)+' '+r.opens;
+    return '<div class="uc-rem"><span>'+escText(what)+'</span><button type="button" onclick="ucRemoveReminder(\''+r.id+'\')">'+escText(t.remove2)+'</button></div>';
+  }).join('');
+}
+async function ucPost(body){
+  body.lang=CURRENT_LANG;
+  var r=await fetch('/api/uscis-cases',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  return r.json().catch(function(){ return {ok:false}; });
+}
+async function ucAdd(ev){
+  ev.preventDefault();
+  var t=ucT(), msg=$('uc-msg');
+  var receipt=$('uc-receipt').value.toUpperCase().replace(/[\s\-–—_.]/g,'');
+  msg.className='uc-msg err';
+  if(!/^[A-Z]{3}\d{10}$/.test(receipt)){ msg.textContent=t.errReceipt; return; }
+  if(!$('uc-consent').checked){ msg.textContent=t.errConsent; return; }
+  $('uc-add-btn').disabled=true;
+  var d=await ucPost({action:'add',receipt:receipt,consent:true}).catch(function(){ return {ok:false}; });
+  $('uc-add-btn').disabled=false;
+  if(d && d.ok){ msg.className='uc-msg'; msg.textContent=t.added; $('uc-receipt').value=''; $('uc-consent').checked=false; loadUscisCases(); }
+  else msg.textContent = d && d.error==='limit' ? t.errLimit : d && d.error==='receipt' ? t.errReceipt : t.errServer;
+}
+async function ucRefresh(id){ await ucPost({action:'refresh',id:id}).catch(function(){}); loadUscisCases(); }
+async function ucRemove(id){ if(!confirm(ucT().confirmRemove)) return; await ucPost({action:'remove',id:id}).catch(function(){}); loadUscisCases(); }
+async function ucRemoveReminder(id){ await ucPost({action:'remove-reminder',id:id}).catch(function(){}); loadUscisCases(); }
 // SVG icon for an attachment chip, by mime family.
 function attIconSvg(type){
   const t=String(type||'');
@@ -2223,6 +2341,7 @@ async function loadDashboard(){
   maybeOpenSmallClaimsFromUrl();
   maybeOpenUscisFromUrl();
   loadClioCard();
+  loadUscisCases();
 }
 
 // Clio integration card (attorney accounts). Reflects the live connection
@@ -2269,6 +2388,7 @@ async function loadDashboardWithProfile(profile){
     startChat();
     maybeOpenSmallClaimsFromUrl();
     maybeOpenUscisFromUrl();
+    loadUscisCases();
   } catch (e) {
     // Fall through to the canonical path if anything blows up here.
     loadDashboard();

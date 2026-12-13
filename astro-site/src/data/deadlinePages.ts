@@ -275,3 +275,112 @@ export const EXPEDITE_PAGE: Record<Lang, InfoPage> = {
     cta: 'Preparar mi solicitud de agilización'
   }
 };
+
+// /uscis-case-status: case status check (official USCIS Case Status API)
+// and processing times (link to the official USCIS page).
+export const CASE_STATUS_PAGE: Record<Lang, InfoPage> = {
+  en: {
+    title: 'USCIS Case Status Check and Processing Times | Imverica',
+    description: 'Check your USCIS case status by receipt number, see how to read USCIS processing times, and track your case with e-mail updates in your Imverica account.',
+    eyebrow: 'USCIS case status',
+    heading: 'Check your USCIS case status and processing times',
+    sub: 'Enter your 13-character receipt number. Track your cases in your Imverica account and get an e-mail when USCIS updates them.',
+    sections: [
+      { heading: 'Where to find your receipt number', items: [
+        'It is on the receipt notice (Form I-797C) USCIS mailed after your filing, and in your USCIS online account: 3 letters and 10 digits, for example EAC1234567890.',
+        'The letters show the office that received the case: EAC (Vermont), WAC (California), LIN (Nebraska), SRC (Texas), YSC (Potomac), MSC (National Benefits Center), IOE (filed online).'
+      ] },
+      { heading: 'How to read processing times', items: [
+        'On the USCIS processing times page choose your form, category and office. USCIS shows how long most cases take.',
+        'USCIS also shows a “receipt date for a case inquiry”. If your receipt date is earlier, you can send USCIS an e-Request about the delay.',
+        'A case that is urgent can be the subject of an expedite request at any time. See our page on delays and expedite requests.'
+      ] },
+      { heading: 'About this check', items: [
+        'The status comes from the official USCIS Case Status API. You can always check it yourself on the USCIS website too.',
+        'Check only your own case, or a case of someone who agreed to it. USCIS rules forbid checking other people’s receipt numbers.',
+        'We do not keep the number from this page. Numbers you add in your Imverica account are stored encrypted so we can watch for changes.',
+        'Imverica is not USCIS and not a government agency. We prepare documents at your direction and do not give legal advice.'
+      ] }
+    ],
+    foot: 'Sources: USCIS Case Status API (developer.uscis.gov); USCIS processing times (egov.uscis.gov/processing-times). Imverica is not affiliated with USCIS. Imverica is not a law firm.',
+    cta: 'Track my case in my account'
+  },
+  ru: {
+    title: 'Проверка статуса дела USCIS и сроки рассмотрения | Imverica',
+    description: 'Проверьте статус дела в USCIS по номеру receipt, узнайте, как читать сроки рассмотрения USCIS, и следите за делом с уведомлениями на почту в кабинете Imverica.',
+    eyebrow: 'Статус дела USCIS',
+    heading: 'Статус дела в USCIS и сроки рассмотрения',
+    sub: 'Введите 13-значный номер receipt. В личном кабинете Imverica можно следить за делами и получать письмо, когда USCIS их обновляет.',
+    sections: [
+      { heading: 'Где найти номер receipt', items: [
+        'Он в уведомлении о получении (форма I-797C), которое USCIS прислал после подачи, и в вашем онлайн-аккаунте USCIS: 3 буквы и 10 цифр, например EAC1234567890.',
+        'Буквы — это офис, который принял дело: EAC (Вермонт), WAC (Калифорния), LIN (Небраска), SRC (Техас), YSC (Потомак), MSC (National Benefits Center), IOE (подано онлайн).'
+      ] },
+      { heading: 'Как читать сроки рассмотрения', items: [
+        'На странице сроков USCIS выберите форму, категорию и офис. USCIS покажет, сколько обычно рассматриваются такие дела.',
+        'Там же указана «дата receipt для запроса» (case inquiry date). Если ваша дата раньше, можно отправить в USCIS запрос e-Request о задержке.',
+        'Если дело срочное, запрос на ускорение можно подать в любой момент. Подробнее — на нашей странице о задержках и ускорении.'
+      ] },
+      { heading: 'Об этой проверке', items: [
+        'Статус берётся из официального Case Status API USCIS. Его всегда можно проверить и самому на сайте USCIS.',
+        'Проверяйте только своё дело или дело человека, который на это согласился. Правила USCIS запрещают проверять чужие номера.',
+        'Номер с этой страницы мы не сохраняем. Номера, которые вы добавите в личном кабинете, хранятся зашифрованными, чтобы следить за изменениями.',
+        'Imverica — не USCIS и не государственное ведомство. Мы готовим документы по вашему поручению и не даём юридических консультаций.'
+      ] }
+    ],
+    foot: 'Источники: Case Status API USCIS (developer.uscis.gov); сроки рассмотрения USCIS (egov.uscis.gov/processing-times). Imverica не связана с USCIS. Imverica — не юридическая фирма.',
+    cta: 'Следить за делом в кабинете'
+  },
+  uk: {
+    title: 'Перевірка статусу справи USCIS і строки розгляду | Imverica',
+    description: 'Перевірте статус справи в USCIS за номером receipt, дізнайтеся, як читати строки розгляду USCIS, і стежте за справою з повідомленнями на пошту в кабінеті Imverica.',
+    eyebrow: 'Статус справи USCIS',
+    heading: 'Статус справи в USCIS і строки розгляду',
+    sub: 'Введіть 13-значний номер receipt. В особистому кабінеті Imverica можна стежити за справами й отримувати лист, коли USCIS їх оновлює.',
+    sections: [
+      { heading: 'Де знайти номер receipt', items: [
+        'Він у повідомленні про отримання (форма I-797C), яке USCIS надіслав після подання, і у вашому онлайн-акаунті USCIS: 3 літери й 10 цифр, наприклад EAC1234567890.',
+        'Літери — це офіс, що прийняв справу: EAC (Вермонт), WAC (Каліфорнія), LIN (Небраска), SRC (Техас), YSC (Потомак), MSC (National Benefits Center), IOE (подано онлайн).'
+      ] },
+      { heading: 'Як читати строки розгляду', items: [
+        'На сторінці строків USCIS оберіть форму, категорію й офіс. USCIS покаже, скільки зазвичай розглядаються такі справи.',
+        'Там само вказано «дату receipt для запиту» (case inquiry date). Якщо ваша дата раніша, можна надіслати до USCIS запит e-Request про затримку.',
+        'Якщо справа термінова, запит на прискорення можна подати будь-коли. Докладніше — на нашій сторінці про затримки та прискорення.'
+      ] },
+      { heading: 'Про цю перевірку', items: [
+        'Статус береться з офіційного Case Status API USCIS. Його завжди можна перевірити й самостійно на сайті USCIS.',
+        'Перевіряйте лише свою справу або справу людини, яка на це погодилася. Правила USCIS забороняють перевіряти чужі номери.',
+        'Номер із цієї сторінки ми не зберігаємо. Номери, які ви додасте в особистому кабінеті, зберігаються зашифрованими, щоб стежити за змінами.',
+        'Imverica — не USCIS і не державне відомство. Ми готуємо документи за вашим дорученням і не надаємо юридичних консультацій.'
+      ] }
+    ],
+    foot: 'Джерела: Case Status API USCIS (developer.uscis.gov); строки розгляду USCIS (egov.uscis.gov/processing-times). Imverica не пов’язана з USCIS. Imverica — не юридична фірма.',
+    cta: 'Стежити за справою в кабінеті'
+  },
+  es: {
+    title: 'Consultar el estado de su caso de USCIS y los tiempos de procesamiento | Imverica',
+    description: 'Consulte el estado de su caso de USCIS con el número de recibo, aprenda a leer los tiempos de procesamiento y siga su caso con avisos por correo en su cuenta de Imverica.',
+    eyebrow: 'Estado del caso de USCIS',
+    heading: 'Estado de su caso de USCIS y tiempos de procesamiento',
+    sub: 'Escriba su número de recibo de 13 caracteres. En su cuenta de Imverica puede seguir sus casos y recibir un correo cuando USCIS los actualice.',
+    sections: [
+      { heading: 'Dónde encontrar su número de recibo', items: [
+        'Está en el aviso de recibo (Formulario I-797C) que USCIS le envió y en su cuenta en línea de USCIS: 3 letras y 10 números, por ejemplo EAC1234567890.',
+        'Las letras indican la oficina que recibió el caso: EAC (Vermont), WAC (California), LIN (Nebraska), SRC (Texas), YSC (Potomac), MSC (National Benefits Center), IOE (presentado en línea).'
+      ] },
+      { heading: 'Cómo leer los tiempos de procesamiento', items: [
+        'En la página de tiempos de USCIS elija su formulario, categoría y oficina. USCIS muestra cuánto tardan la mayoría de los casos.',
+        'También muestra una “fecha de recibo para consultas” (case inquiry date). Si su fecha es anterior, puede enviar a USCIS un e-Request sobre el retraso.',
+        'Si el caso es urgente, puede pedir agilización en cualquier momento. Vea nuestra página sobre retrasos y agilización.'
+      ] },
+      { heading: 'Sobre esta consulta', items: [
+        'El estado viene del Case Status API oficial de USCIS. Siempre puede consultarlo usted mismo en el sitio de USCIS.',
+        'Consulte solo su propio caso o el de alguien que lo autorizó. Las reglas de USCIS prohíben consultar números de otras personas.',
+        'No guardamos el número de esta página. Los números que agregue en su cuenta de Imverica se guardan cifrados para vigilar cambios.',
+        'Imverica no es USCIS ni una agencia del gobierno. Preparamos documentos bajo su dirección y no damos asesoría legal.'
+      ] }
+    ],
+    foot: 'Fuentes: Case Status API de USCIS (developer.uscis.gov); tiempos de procesamiento de USCIS (egov.uscis.gov/processing-times). Imverica no está afiliada a USCIS. Imverica no es un bufete de abogados.',
+    cta: 'Seguir mi caso en mi cuenta'
+  }
+};

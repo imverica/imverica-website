@@ -1,0 +1,9 @@
+---
+import InfoPageView from '~/components/InfoPageView.astro';
+import CaseStatusTools from '~/components/CaseStatusTools.astro';
+import { CASE_STATUS_PAGE } from '~/data/deadlinePages';
+---
+<InfoPageView page={CASE_STATUS_PAGE.uk} lang="uk" slug="/uscis-case-status" ctaHref="/account.html#uscis-cases"
+  related={[{ href: '/ua/uscis-deadline-calculator/', label: 'Калькулятор строків USCIS' }, { href: '/ua/uscis-case-delay-expedite/', label: 'Затримки USCIS і прискорення' }, { href: '/ua/i-765-work-permit-help/', label: 'I-765 дозвіл на роботу' }, { href: '/ua/i-90-green-card-renewal/', label: 'I-90 продовження грін-карти' }, { href: '/ua/n-400-citizenship-help/', label: 'N-400 громадянство' }]}>
+  <CaseStatusTools slot="top" lang="uk" />
+</InfoPageView>

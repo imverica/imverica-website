@@ -1,0 +1,144 @@
+---
+/**
+ * Two cards: USCIS case status by receipt number (POST /api/case-status,
+ * official USCIS Case Status API, consent required) and USCIS processing
+ * times (link to the official page). Four languages.
+ */
+interface Props { lang: 'en' | 'ru' | 'uk' | 'es' }
+const { lang } = Astro.props;
+const prefix = { en: '', ru: '/ru', uk: '/ua', es: '/mx' }[lang];
+
+const T = {
+  en: {
+    statusTitle: 'Case status', receipt: 'Receipt number', ph: 'EAC1234567890',
+    consent: 'This is my case, or the applicant agreed that I check it.', check: 'Check status',
+    updated: 'Updated', history: 'History', usLink: 'Check on the USCIS website',
+    track: 'Track this case and get e-mails when it changes', trackBtn: 'Track in my account',
+    err: { receipt: 'Enter 3 letters and 10 digits, for example EAC1234567890.', consent: 'Please confirm that you may check this case.', not_live: 'Instant checks through Imverica are being connected to USCIS. For now, see the status on the official USCIS website:', not_found: 'USCIS did not find a case with this number. Check the number on your receipt notice.', unavailable: 'USCIS is not answering right now. Try again later or check on the USCIS website.', server: 'Something went wrong. Try again or check on the USCIS website.' },
+    timesTitle: 'Processing times', timesText: 'Choose your form, category and office on the USCIS page. If your receipt date is earlier than the “case inquiry date”, you can ask USCIS about the delay.', timesBtn: 'Open USCIS processing times', delay: 'Case delayed? e-Request and expedite', calc: 'When can I file? Deadline calculator',
+    note: 'Imverica is not USCIS. Status from the official USCIS Case Status API.'
+  },
+  ru: {
+    statusTitle: 'Статус дела', receipt: 'Номер receipt', ph: 'EAC1234567890',
+    consent: 'Это моё дело, или заявитель согласился, чтобы я его проверил(а).', check: 'Проверить статус',
+    updated: 'Обновлено', history: 'История', usLink: 'Проверить на сайте USCIS',
+    track: 'Следите за делом и получайте письмо при изменениях', trackBtn: 'Следить в кабинете',
+    err: { receipt: 'Введите 3 буквы и 10 цифр, например EAC1234567890.', consent: 'Подтвердите, что вы можете проверять это дело.', not_live: 'Мгновенная проверка через Imverica подключается к USCIS. Пока посмотрите статус на официальном сайте USCIS:', not_found: 'USCIS не нашёл дело с таким номером. Сверьте номер с уведомлением о получении.', unavailable: 'USCIS сейчас не отвечает. Попробуйте позже или проверьте на сайте USCIS.', server: 'Что-то пошло не так. Попробуйте ещё раз или проверьте на сайте USCIS.' },
+    timesTitle: 'Сроки рассмотрения', timesText: 'На странице USCIS выберите форму, категорию и офис. Если дата вашего receipt раньше «даты для запроса» (case inquiry date), можно спросить USCIS о задержке.', timesBtn: 'Открыть сроки USCIS', delay: 'Дело задерживается? e-Request и ускорение', calc: 'Когда можно подавать? Калькулятор сроков',
+    note: 'Imverica — не USCIS. Статус из официального Case Status API USCIS.'
+  },
+  uk: {
+    statusTitle: 'Статус справи', receipt: 'Номер receipt', ph: 'EAC1234567890',
+    consent: 'Це моя справа, або заявник погодився, щоб я її перевірив(-ла).', check: 'Перевірити статус',
+    updated: 'Оновлено', history: 'Історія', usLink: 'Перевірити на сайті USCIS',
+    track: 'Стежте за справою й отримуйте лист у разі змін', trackBtn: 'Стежити в кабінеті',
+    err: { receipt: 'Введіть 3 літери й 10 цифр, наприклад EAC1234567890.', consent: 'Підтвердьте, що ви можете перевіряти цю справу.', not_live: 'Миттєва перевірка через Imverica підключається до USCIS. Поки що перегляньте статус на офіційному сайті USCIS:', not_found: 'USCIS не знайшов справу з таким номером. Звірте номер із повідомленням про отримання.', unavailable: 'USCIS зараз не відповідає. Спробуйте пізніше або перевірте на сайті USCIS.', server: 'Щось пішло не так. Спробуйте ще раз або перевірте на сайті USCIS.' },
+    timesTitle: 'Строки розгляду', timesText: 'На сторінці USCIS оберіть форму, категорію й офіс. Якщо дата вашого receipt раніша за «дату для запиту» (case inquiry date), можна запитати USCIS про затримку.', timesBtn: 'Відкрити строки USCIS', delay: 'Справа затримується? e-Request і прискорення', calc: 'Коли можна подавати? Калькулятор строків',
+    note: 'Imverica — не USCIS. Статус з офіційного Case Status API USCIS.'
+  },
+  es: {
+    statusTitle: 'Estado del caso', receipt: 'Número de recibo', ph: 'EAC1234567890',
+    consent: 'Es mi caso, o el solicitante aceptó que yo lo consulte.', check: 'Consultar estado',
+    updated: 'Actualizado', history: 'Historial', usLink: 'Consultar en el sitio de USCIS',
+    track: 'Siga este caso y reciba un correo cuando cambie', trackBtn: 'Seguir en mi cuenta',
+    err: { receipt: 'Escriba 3 letras y 10 números, por ejemplo EAC1234567890.', consent: 'Confirme que puede consultar este caso.', not_live: 'La consulta inmediata por Imverica se está conectando con USCIS. Por ahora, vea el estado en el sitio oficial de USCIS:', not_found: 'USCIS no encontró un caso con este número. Revise el número en su aviso de recibo.', unavailable: 'USCIS no responde en este momento. Intente más tarde o consulte en el sitio de USCIS.', server: 'Algo salió mal. Intente de nuevo o consulte en el sitio de USCIS.' },
+    timesTitle: 'Tiempos de procesamiento', timesText: 'En la página de USCIS elija su formulario, categoría y oficina. Si su fecha de recibo es anterior a la “fecha para consultas” (case inquiry date), puede preguntar a USCIS por el retraso.', timesBtn: 'Abrir tiempos de USCIS', delay: '¿Caso retrasado? e-Request y agilización', calc: '¿Cuándo puedo presentar? Calculadora de fechas',
+    note: 'Imverica no es USCIS. Estado del Case Status API oficial de USCIS.'
+  }
+}[lang];
+const copy = { lang, err: T.err, updated: T.updated, history: T.history };
+---
+<section class="cs-tools" data-cs-tools data-copy={JSON.stringify(copy)}>
+  <div class="cs-card">
+    <h2>{T.statusTitle}</h2>
+    <form data-cs-form novalidate>
+      <label class="cs-field">
+        <span>{T.receipt}</span>
+        <input name="receipt" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder={T.ph} required />
+      </label>
+      <label class="cs-consent"><input type="checkbox" name="consent" /> <span>{T.consent}</span></label>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" class="cs-hp" aria-hidden="true" />
+      <button type="submit" class="btn btn-accent">{T.check}</button>
+    </form>
+    <div class="cs-out" data-cs-out aria-live="polite" hidden></div>
+    <p class="cs-links">
+      <a href="https://egov.uscis.gov/" target="_blank" rel="noopener">{T.usLink} ↗</a>
+    </p>
+    <div class="cs-track">
+      <span>{T.track}</span>
+      <a class="btn" href="/account.html#uscis-cases">{T.trackBtn}</a>
+    </div>
+  </div>
+  <div class="cs-card">
+    <h2>{T.timesTitle}</h2>
+    <p>{T.timesText}</p>
+    <a class="btn btn-accent" href="https://egov.uscis.gov/processing-times/" target="_blank" rel="noopener">{T.timesBtn} ↗</a>
+    <ul class="cs-more">
+      <li><a href={`${prefix}/uscis-case-delay-expedite/`}>{T.delay} →</a></li>
+      <li><a href={`${prefix}/uscis-deadline-calculator/`}>{T.calc} →</a></li>
+    </ul>
+  </div>
+  <p class="cs-note">{T.note}</p>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cs-tools]').forEach((root) => {
+    const c = JSON.parse(root.dataset.copy || '{}');
+    const form = root.querySelector('[data-cs-form]') as HTMLFormElement;
+    const out = root.querySelector('[data-cs-out]') as HTMLElement;
+    const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m] as string));
+    const show = (html: string, cls: string) => { out.className = 'cs-out ' + cls; out.innerHTML = html; out.hidden = false; };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const receipt = (form.elements.namedItem('receipt') as HTMLInputElement).value.toUpperCase().replace(/[\s\-–—_.]/g, '');
+      const consent = (form.elements.namedItem('consent') as HTMLInputElement).checked;
+      const website = (form.elements.namedItem('website') as HTMLInputElement).value;
+      if (!/^[A-Z]{3}\d{10}$/.test(receipt)) return show(esc(c.err.receipt), 'is-error');
+      if (!consent) return show(esc(c.err.consent), 'is-error');
+      const btn = form.querySelector('button') as HTMLButtonElement;
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/case-status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ receipt, consent, website, lang: c.lang }) });
+        const d = await res.json().catch(() => ({}));
+        if (d.ok && d.status) {
+          const s = d.status;
+          const hist = (s.history || []).map((h: { date: string; text: string }) => `<li><b>${esc(h.date)}</b> ${esc(h.text)}</li>`).join('');
+          show(`<p class="cs-status">${esc(s.title || s.titleEn)}</p>${s.form ? `<p class="cs-form">${esc(s.form)} · ${esc(c.updated)}: ${esc(s.modified || '')}</p>` : ''}<p>${esc(s.text)}</p>${hist ? `<p class="cs-h">${esc(c.history)}</p><ul>${hist}</ul>` : ''}`, 'is-ok');
+        } else {
+          const key = d.error && c.err[d.error] ? d.error : 'server';
+          show(esc(c.err[key]) + (key === 'not_live' || key === 'unavailable' ? ' <a href="https://egov.uscis.gov/" target="_blank" rel="noopener">egov.uscis.gov ↗</a>' : ''), key === 'not_live' ? 'is-info' : 'is-error');
+        }
+      } catch {
+        show(esc(c.err.server), 'is-error');
+      }
+      btn.disabled = false;
+    });
+  });
+</script>
+
+<style>
+  .cs-tools { width: min(1000px, calc(100% - 32px)); box-sizing: border-box; margin: 32px auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 760px) { .cs-tools { grid-template-columns: 1fr; } }
+  .cs-card { padding: 22px; border: 2px solid #143254; border-radius: 16px; background: #f6f8fb; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .cs-card h2 { margin: 0; color: #143254; font-size: 22px; }
+  .cs-card p { margin: 0; color: #33414e; }
+  .cs-card form { display: grid; gap: 10px; }
+  .cs-field { display: grid; gap: 6px; font-weight: 600; color: #22303d; }
+  .cs-field input { font: inherit; font-size: 18px; letter-spacing: .06em; padding: 10px 12px; border: 1px solid #9aa7b4; border-radius: 10px; background: #fff; width: 100%; box-sizing: border-box; }
+  .cs-consent { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: #33414e; }
+  .cs-consent input { margin-top: 3px; }
+  .cs-card .btn { justify-self: start; align-self: flex-start; }
+  .cs-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .cs-out :global(p) { margin: 0 0 6px; }
+  .cs-out { padding: 14px; border-radius: 12px; background: #fff; border: 1px solid #c9d3dd; font-size: 15px; }
+  .cs-out.is-error { border-color: #e0a3a3; color: #7a1d1d; }
+  .cs-out.is-info { border-color: #c9b26b; }
+  .cs-out :global(.cs-status) { font-size: 20px; font-weight: 700; color: #143254; margin-bottom: 4px; }
+  .cs-out :global(.cs-form), .cs-out :global(.cs-h) { font-size: 13px; color: #5d6b78; margin: 6px 0; }
+  .cs-out :global(ul) { margin: 4px 0 0; padding-left: 18px; }
+  .cs-links a, .cs-more a { font-weight: 600; color: #143254; }
+  .cs-track { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding-top: 10px; border-top: 1px solid #c9d3dd; font-size: 14px; color: #33414e; }
+  .cs-more { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+  .cs-note { grid-column: 1 / -1; margin: 0; font-size: 13px; color: #5d6b78; text-align: center; }
+  @media (max-width: 560px) { .cs-card { padding: 16px; } .cs-card .btn { width: 100%; text-align: center; } }
+</style>

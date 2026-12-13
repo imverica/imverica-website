@@ -96,4 +96,41 @@ async function caseStatus(receiptInput) {
   return { ok: true, status: summarize(r.body) };
 }
 
-module.exports = { normalizeReceipt, caseStatus, summarize, token, base, SANDBOX };
+/** True once USCIS_API_BASE points at production (granted after the USCIS demo). */
+const isLive = () => base() !== SANDBOX;
+/** The sandbox answers only its own staging receipt numbers (API spec). */
+const isStagingReceipt = (r) => /^EAC99991034\d\d$/.test(String(r || '')) || r === 'ABC1234567890';
+/** Can this receipt be checked through the API right now? */
+const checkable = (r) => isLive() || isStagingReceipt(r);
+
+// USCIS gives status titles in English and Spanish; Russian and Ukrainian
+// for the most common ones (others are shown in English).
+const TITLES = {
+  'Case Was Received': ['Дело получено', 'Справу отримано'],
+  'Case Was Approved': ['Дело одобрено', 'Справу схвалено'],
+  'Case Was Denied': ['В деле отказано', 'У справі відмовлено'],
+  'Case Was Rejected': ['Заявление отклонено (rejected)', 'Заяву відхилено (rejected)'],
+  'Case Is Being Actively Reviewed By USCIS': ['Дело активно рассматривается USCIS', 'Справа активно розглядається USCIS'],
+  'Request for Additional Evidence Was Sent': ['Отправлен запрос дополнительных доказательств (RFE)', 'Надіслано запит додаткових доказів (RFE)'],
+  'Response To USCIS\' Request For Evidence Was Received': ['Ответ на запрос доказательств получен', 'Відповідь на запит доказів отримано'],
+  'Interview Was Scheduled': ['Назначено интервью', 'Призначено інтерв’ю'],
+  'Interview Was Completed And My Case Must Be Reviewed': ['Интервью прошло, дело на рассмотрении', 'Інтерв’ю відбулося, справа на розгляді'],
+  'Fingerprint Fee Was Received': ['Сбор за отпечатки получен', 'Збір за відбитки отримано'],
+  'Case Was Updated To Show Fingerprints Were Taken': ['Отпечатки сданы', 'Відбитки здано'],
+  'New Card Is Being Produced': ['Новая карта изготавливается', 'Нова картка виготовляється'],
+  'Card Was Mailed To Me': ['Карта отправлена по почте', 'Картку надіслано поштою'],
+  'Card Was Delivered To Me By The Post Office': ['Карта доставлена почтой', 'Картку доставлено поштою'],
+  'Case Was Transferred And A New Office Has Jurisdiction': ['Дело передано в другой офис', 'Справу передано до іншого офісу'],
+  'Notice Was Mailed': ['Уведомление отправлено по почте', 'Повідомлення надіслано поштою'],
+  'Oath Ceremony Was Scheduled': ['Назначена церемония присяги', 'Призначено церемонію присяги'],
+  'Case Was Reopened': ['Дело открыто заново', 'Справу відкрито знову']
+};
+function titleFor(status, lang) {
+  if (!status) return '';
+  const en = status.title && status.title.en;
+  if (lang === 'es' && status.title.es) return status.title.es;
+  if ((lang === 'ru' || lang === 'uk') && en && TITLES[en]) return TITLES[en][lang === 'ru' ? 0 : 1];
+  return en || '';
+}
+
+module.exports = { normalizeReceipt, caseStatus, summarize, token, base, SANDBOX, isLive, isStagingReceipt, checkable, titleFor };
