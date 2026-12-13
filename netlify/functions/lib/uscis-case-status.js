@@ -92,7 +92,7 @@ async function caseStatus(receiptInput) {
   }
   if (r.status === 401) { cached = null; return { ok: false, error: 'unavailable', http: 401 }; }
   if (r.status === 404 || r.status === 400 || r.status === 422) return { ok: false, error: 'not_found', http: r.status, message: r.body && (r.body.message || r.body.errors) };
-  if (!r.ok) return { ok: false, error: 'unavailable', http: r.status };
+  if (!r.ok) return { ok: false, error: 'unavailable', http: r.status, message: r.body && (r.body.message || r.body.fault || r.body.errors || r.body.raw) };
   return { ok: true, status: summarize(r.body) };
 }
 

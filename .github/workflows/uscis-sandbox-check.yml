@@ -26,6 +26,8 @@ jobs:
             curl -s --max-time 25 -A "Mozilla/5.0 (imverica sandbox check)" "$u" -o /tmp/doc.html || true
             echo "== $u $(wc -c < /tmp/doc.html) bytes"
             grep -oE 'https://api(-int)?\.uscis\.gov[^"<> ]*' /tmp/doc.html | sort -u | head -10
+            grep -oE 'href="[^"]*"' /tmp/doc.html | grep -iE 'case|sandbox|test|swagger|yaml|json|spec|article|download' | sort -u | head -25
+            sed 's/<[^>]*>/ /g' /tmp/doc.html | tr -s ' \n' | grep -iE 'sandbox|test data|receipt|mock' | head -15
             r=$(grep -oE '\b[A-Z]{3}[0-9]{10}\b' /tmp/doc.html | sort -u | head -12 | tr '\n' ' ')
             found="$found $r"
           done

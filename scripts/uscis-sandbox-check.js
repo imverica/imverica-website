@@ -16,6 +16,7 @@ const { caseStatus, token, base } = require('../netlify/functions/lib/uscis-case
   const receipts = process.argv.slice(2);
   if (!receipts.length) console.log('no receipt numbers given');
   for (const r of receipts) {
+    await new Promise((ok) => setTimeout(ok, 2500)); // sandbox spike limit
     const out = await caseStatus(r);
     if (!out.ok) { console.log(`${r}: ${out.error} http=${out.http}${out.message ? ' ' + JSON.stringify(out.message).slice(0, 200) : ''}`); continue; }
     const s = out.status;
