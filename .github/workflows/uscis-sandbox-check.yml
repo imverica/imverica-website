@@ -35,11 +35,12 @@ jobs:
           curl -s --max-time 25 -A "Mozilla/5.0 (imverica sandbox check)" https://developer.uscis.gov/api/case-status -o /tmp/cs.html || true
           grep -oE '(src|href|url|data-[a-z-]+)="[^"]*(yaml|yml|json|openapi|swagger|spec)[^"]*"' /tmp/cs.html | sort -u | head -20
           grep -oE '"[^"]{0,80}\.(yaml|yml|json)[^"]{0,40}"' /tmp/cs.html | sort -u | head -20
-          for spec in $(grep -oE '/sites/default/files/[^" ]*\.(yaml|yml|json)' /tmp/cs.html | sort -u | head -3); do
+          for spec in $( (grep -oE '/sites/default/files/[^" ]*\.(yaml|yml|json)' /tmp/cs.html; sed 's#\\/#/#g' /tmp/cs.html | grep -oE '/sites/default/files/apidoc_specs/[^" ]*\.(yaml|yml|json)') | sort -u | head -3); do
             echo "-- spec $spec"
             curl -s --max-time 25 "https://developer.uscis.gov$spec" -o /tmp/spec || true
             grep -oE '[A-Z]{3}[0-9]{10}' /tmp/spec | sort -u | head -20 | tr '\n' ' '; echo
-            grep -iE 'servers|url:|host|basePath|sandbox' /tmp/spec | head -10
+            grep -nE '^\s*(url|servers|/[a-z].*:|description:.*(sandbox|test|mock|receipt))' /tmp/spec | head -30
+            grep -niE 'sandbox|mock|test receipt|example:' /tmp/spec | head -30
             r=$(grep -oE '[A-Z]{3}[0-9]{10}' /tmp/spec | sort -u | head -8 | tr '\n' ' ')
             found="$found $r"
           done
