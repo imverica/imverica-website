@@ -25,6 +25,10 @@ interface Props {
   tiles: Tile[];
 }
 const { kicker, heading, intro, tiles } = Astro.props as Props;
+const path = Astro.url.pathname;
+const lang = /^\/ru(\/|$)/.test(path) ? 'ru' : /^\/ua(\/|$)/.test(path) ? 'uk' : /^\/mx(\/|$)/.test(path) ? 'es' : 'en';
+const FLAT = { en: 'flat fee', ru: 'фикс. цена', uk: 'фікс. ціна', es: 'tarifa fija' }[lang];
+const ASK = { en: 'Flat fee · ask', ru: 'Фикс. цена · уточните', uk: 'Фікс. ціна · уточніть', es: 'Tarifa fija · consulte' }[lang];
 
 ---
 <section class="cat-tiles-section">
@@ -37,7 +41,7 @@ const { kicker, heading, intro, tiles } = Astro.props as Props;
         const di = t.title.indexOf(' — ');
         const code = di >= 0 ? t.title.slice(0, di) : '';
         const name = di >= 0 ? t.title.slice(di + 3) : t.title;
-        const price = t.price || priceForTitle(t.title);
+        const price = t.price || priceForTitle(t.title, t.href, lang);
         return (
           <a class="cat-tile" href={t.href}>
             <div class="cat-tile-top">
@@ -48,8 +52,8 @@ const { kicker, heading, intro, tiles } = Astro.props as Props;
             <div class="cat-tile-desc">{t.desc}</div>
             <div class="cat-tile-foot">
               {price
-                ? <span class="cat-tile-price">{price} · flat fee</span>
-                : <span class="cat-tile-price cat-tile-price--ask">Flat fee · ask</span>}
+                ? <span class="cat-tile-price">{price} · {FLAT}</span>
+                : <span class="cat-tile-price cat-tile-price--ask">{ASK}</span>}
               <span class="cat-tile-arrow" aria-hidden="true">→</span>
             </div>
           </a>

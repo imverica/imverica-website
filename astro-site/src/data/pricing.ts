@@ -262,7 +262,7 @@ export const CATEGORIES: Category[] = [
         price: { amount: 1799 }, gov: 'uscis', prefill: pfMany('I-130, I-485, I-765, and I-864'), formCode: 'I-485', popular: true
       },
       { strong: 'I-751', rest: l('Remove Conditions on Green Card', 'Снятие условий с грин-карты', 'Зняття умов з грін-карти', 'Quitar condiciones de la Green Card'), price: { amount: 899 }, gov: 'uscis', prefill: pf('I-751'), formCode: 'I-751' },
-      { strong: 'N-400', rest: l('Naturalization', 'Натурализация', 'Натуралізація', 'Naturalización'), price: { amount: 599 }, gov: 'uscis', prefill: pf('N-400'), formCode: 'N-400' },
+      { strong: 'N-400', rest: l('Naturalization', 'Натурализация', 'Натуралізація', 'Naturalización'), price: { amount: 469 }, gov: 'uscis', prefill: pf('N-400'), formCode: 'N-400' },
       { strong: 'I-824', rest: l('Action on Approved Application', 'Действие по одобренному заявлению', 'Дія щодо схваленої заяви', 'Acción sobre una solicitud aprobada'), price: { amount: 249 }, gov: 'uscis', prefill: pf('I-824'), formCode: 'I-824' }
     ],
     disclaimerHtml: l(
@@ -565,7 +565,7 @@ export const PRICING_SCHEMA = {
     { '@type': 'Offer', name: 'I-130 Family Petition',         priceCurrency: 'USD', price: '499' },
     { '@type': 'Offer', name: 'I-485 Adjustment (single)',     priceCurrency: 'USD', price: '999' },
     { '@type': 'Offer', name: 'I-485 Marriage AOS Package',    priceCurrency: 'USD', price: '1799' },
-    { '@type': 'Offer', name: 'N-400 Naturalization',          priceCurrency: 'USD', price: '599' },
+    { '@type': 'Offer', name: 'N-400 Naturalization',          priceCurrency: 'USD', price: '469' },
     { '@type': 'Offer', name: 'SC-100 Small Claims Package',   priceCurrency: 'USD', price: '249' },
     { '@type': 'Offer', name: 'FL-100 Simple Divorce',         priceCurrency: 'USD', price: '349' },
     { '@type': 'Offer', name: 'Probate Starter / Small Estate', priceCurrency: 'USD', price: '249' },

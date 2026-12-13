@@ -7,6 +7,8 @@
  * Government filing fees are always separate (stated on the pricing page).
  */
 
+import { formPrice, SLUG_TO_CODE } from '~/data/formPrices';
+
 export interface PublishedPrice {
   amount: number;
   from?: boolean; // "from $X" on the pricing page
@@ -24,7 +26,7 @@ export const PRICES: Record<string, PublishedPrice> = {
   'I-130': { amount: 499 },
   'I-485': { amount: 999 },
   'I-751': { amount: 899 },
-  'N-400': { amount: 599 },
+  'N-400': { amount: 469 },
   'I-824': { amount: 249 },
   'I-589': { amount: 1599, from: true },
   // California courts
@@ -54,12 +56,28 @@ const TITLE_ALIASES: Record<string, string> = {
   'Demand Letter': 'DEMAND'
 };
 
-/** Price label for a tile title like "I-485 — Adjustment of Status". */
-export function priceForTitle(title: string): string | null {
+const FROM: Record<string, string> = { en: 'from', ru: 'от', uk: 'від', es: 'desde' };
+
+/**
+ * Price label for a tile: by the form code in its title ("I-485 — …"), the
+ * ?form= code in its link, or the form page it links to. The price list
+ * (src/data/pricing.ts, via formPrice) wins over the older table above, so
+ * tiles, form pages and the pricing page show the same amount.
+ */
+export function priceForTitle(title: string, href = '', lang = 'en'): string | null {
   const t = String(title || '').trim();
-  const aliased = TITLE_ALIASES[t];
-  const code = aliased || (t.split('—')[0] || '').trim().toUpperCase();
-  const hit = PRICES[code];
-  if (!hit) return null;
-  return `${hit.from ? 'from ' : ''}$${hit.amount.toLocaleString('en-US')}`;
+  const codes: string[] = [];
+  if (TITLE_ALIASES[t]) codes.push(TITLE_ALIASES[t]);
+  codes.push((t.split('—')[0] || '').trim().toUpperCase());
+  const formParam = String(href).match(/[?&]form=([A-Za-z0-9-]+)/);
+  if (formParam) codes.push(formParam[1].toUpperCase());
+  const path = String(href).split(/[?#]/)[0].replace(/^\/(ru|ua|mx)(?=\/)/, '').replace(/\/+$/, '');
+  if (SLUG_TO_CODE[path]) codes.push(SLUG_TO_CODE[path]);
+  for (const code of codes) {
+    const fp = code ? formPrice(code) : null;
+    const hit = fp ? { amount: fp.amount, from: fp.from } : PRICES[code];
+    if (hit) return `${hit.from ? FROM[lang] + ' ' : ''}$${hit.amount.toLocaleString('en-US')}`;
+  }
+  return null;
 }
+
