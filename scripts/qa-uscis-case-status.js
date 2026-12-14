@@ -59,6 +59,9 @@ const post = (fn, body, extra = {}) => fn.handler({ httpMethod: 'POST', headers:
   assert.strictEqual(lib.isLive(), false, 'sandbox by default');
   assert.ok(lib.checkable('EAC9999103403') && !lib.checkable('IOE0912345678'), 'sandbox answers staging numbers only');
   assert.strictEqual(lib.titleFor({ title: { en: 'Card Was Mailed To Me', es: 'x' } }, 'uk'), 'Картку надіслано поштою');
+  const sum = lib.summarize({ case_status: { current_case_status_text_en: 'Card Was Mailed To Me', current_case_status_desc_en: 'If you move, go to <a href="https://www.uscis.gov/addresschange" target="_blank">www.uscis.gov/addresschange</a> to give us your new mailing address.', hist_case_status: [{ date: '2023-09-05', completed_text_en: 'We <b>mailed</b> it.' }] } });
+  assert.strictEqual(sum.text.en, 'If you move, go to www.uscis.gov/addresschange to give us your new mailing address.', 'HTML links from USCIS become plain text');
+  assert.strictEqual(sum.history[0].en, 'We mailed it.');
 
   // ---- public check
   let res = await post(publicCheck, { receipt: 'EAC9999103403', consent: true, lang: 'ru' });

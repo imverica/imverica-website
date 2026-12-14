@@ -60,6 +60,18 @@ async function token() {
   return cached.token;
 }
 
+/** USCIS status texts contain HTML links: keep the link text, drop tags. */
+function plain(v) {
+  if (v == null) return null;
+  return String(v)
+    .replace(/<a\b[^>]*>([\s\S]*?)<\/a>/gi, '$1')
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 /** Plain summary of a case-status reply (USCIS gives English and Spanish). */
 function summarize(body) {
   const c = (body && (body.case_status || body.caseStatus)) || {};
@@ -69,9 +81,9 @@ function summarize(body) {
     form: c.formType || c.form_type || null,
     submitted: c.submittedDate || null,
     modified: c.modifiedDate || null,
-    title: { en: c.current_case_status_text_en || null, es: c.current_case_status_text_es || null },
-    text: { en: c.current_case_status_desc_en || null, es: c.current_case_status_desc_es || null },
-    history: hist.map((h) => ({ date: h.date || null, en: h.completed_text_en || null, es: h.completed_text_es || null })),
+    title: { en: plain(c.current_case_status_text_en), es: plain(c.current_case_status_text_es) },
+    text: { en: plain(c.current_case_status_desc_en), es: plain(c.current_case_status_desc_es) },
+    history: hist.map((h) => ({ date: h.date || null, en: plain(h.completed_text_en), es: plain(h.completed_text_es) })),
     message: (body && body.message) || null
   };
 }
@@ -123,7 +135,17 @@ const TITLES = {
   'Case Was Transferred And A New Office Has Jurisdiction': ['Дело передано в другой офис', 'Справу передано до іншого офісу'],
   'Notice Was Mailed': ['Уведомление отправлено по почте', 'Повідомлення надіслано поштою'],
   'Oath Ceremony Was Scheduled': ['Назначена церемония присяги', 'Призначено церемонію присяги'],
-  'Case Was Reopened': ['Дело открыто заново', 'Справу відкрито знову']
+  'Case Was Reopened': ['Дело открыто заново', 'Справу відкрито знову'],
+  'Case Approval Was Affirmed': ['Одобрение подтверждено, дело на финальной проверке', 'Схвалення підтверджено, справа на фінальній перевірці'],
+  'Case Is Ready For Oath Scheduling': ['Дело готово к назначению присяги', 'Справа готова до призначення присяги'],
+  'Case Under Supervisor Review Completed': ['Проверка руководителем завершена', 'Перевірку керівником завершено'],
+  'Card Was Personally Delivered To Me': ['Карта вручена лично', 'Картку вручено особисто'],
+  'Case Was Sent To The Department of State': ['Дело передано в Госдепартамент', 'Справу передано до Держдепартаменту'],
+  'Card Has Been Re-Ordered': ['Карта заказана повторно', 'Картку замовлено повторно'],
+  'Card Order Was Returned To The Approving Office': ['Заказ карты возвращён в офис, одобривший дело', 'Замовлення картки повернуто до офісу, що схвалив справу'],
+  'Revocation Notice Was Sent': ['Отправлено уведомление об отзыве одобрения', 'Надіслано повідомлення про відкликання схвалення'],
+  'Intent To Rescind Notice Was Mailed': ['Отправлено уведомление о намерении отменить решение', 'Надіслано повідомлення про намір скасувати рішення'],
+  'Document Destroyed': ['Документ уничтожен (вернулся по почте)', 'Документ знищено (повернувся поштою)']
 };
 function titleFor(status, lang) {
   if (!status) return '';
@@ -133,4 +155,4 @@ function titleFor(status, lang) {
   return en || '';
 }
 
-module.exports = { normalizeReceipt, caseStatus, summarize, token, base, SANDBOX, isLive, isStagingReceipt, checkable, titleFor };
+module.exports = { plain, normalizeReceipt, caseStatus, summarize, token, base, SANDBOX, isLive, isStagingReceipt, checkable, titleFor };
